@@ -1,4 +1,7 @@
 User-agent: *
+Disallow: /admin.html
+Disallow: /apartment.html
+Disallow: /bron.html
 Allow: /
 Disallow: /api/
 
@@ -27,7 +30,13 @@ User-agent: Bingbot
 Allow: /
 User-agent: CCBot
 Allow: /
+User-agent: Applebot
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: YandexBot
+Allow: /
+User-agent: meta-externalagent
+Allow: /
 
 Sitemap: https://novahome.uz/sitemap.xml
-Disallow: /admin.html
-Disallow: /apartment.html

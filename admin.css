@@ -189,3 +189,5 @@ table.list tr.rowlink{cursor:pointer}table.list tr.rowlink:hover td{background:#
 .upi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #upGo.busy{opacity:.85;cursor:progress}
 .toast{z-index:5000!important}
+
+.back-site{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#7a6f60;text-decoration:none;align-self:flex-start}.back-site:hover{color:#252423}.back-site-top{text-decoration:none}@media (max-width:760px){.back-site-top .txt{display:none}}

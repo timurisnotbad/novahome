@@ -42,5 +42,13 @@ window.NV_CAT_MAP=function(el,items){return load().then(function(){var m=base(el
   return {map:m,update:function(list){draw(list)}}})};
 
 /* ---- single apartment: Google Maps embed (no API key) ---- */
-window.NV_APT_MAP=function(el,a){var q=encodeURIComponent((+a.lat).toFixed(6)+','+(+a.lng).toFixed(6));el.innerHTML='<iframe class="gmap" title="Карта" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://www.google.com/maps?q='+q+'&z=16&hl='+(document.documentElement.lang==='en'?'en':'ru')+'&output=embed"></iframe>';return Promise.resolve(el)};
+window.NV_APT_MAP=function(el,a){var lat=+a.lat,lng=+a.lng,z=16;
+  var n=Math.pow(2,z),fx=(lng+180)/360*n,r=lat*Math.PI/180,fy=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n,tx=Math.floor(fx),ty=Math.floor(fy);
+  var W=el.clientWidth||600,H=el.clientHeight||420,cx=W/2,cy=H*0.38,ox=cx-(fx-tx)*256,oy=cy-(fy-ty)*256;
+  var nx=Math.ceil(ox/256)+1,ny=Math.ceil(oy/256)+1,mx=Math.ceil((W-ox)/256)+1,my=Math.ceil((H-oy)/256)+1,h='';
+  for(var dy=-ny;dy<my;dy++)for(var dx=-nx;dx<mx;dx++){var X=tx+dx,Y=ty+dy,L=Math.round(ox+dx*256),T=Math.round(oy+dy*256);
+    h+='<img alt="" loading="lazy" decoding="async" src="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/'+z+'/'+Y+'/'+X+'" style="left:'+L+'px;top:'+T+'px">';
+    h+='<img alt="" loading="lazy" decoding="async" src="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/'+z+'/'+Y+'/'+X+'" style="left:'+L+'px;top:'+T+'px">'}
+  el.innerHTML='<div class="smap" role="img" aria-label="Карта: '+String(a.address||a.complex||'Nest One').replace(/"/g,'')+'">'+h+'<span class="smap-pin" style="left:'+cx+'px;top:'+cy+'px"><i class="ph-fill ph-map-pin"></i></span><span class="smap-at">© Esri, OpenStreetMap</span></div>';
+  return Promise.resolve(el)};
 })();

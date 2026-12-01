@@ -4,14 +4,15 @@
 <title>Nova Home — панель управления</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
-<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="vendor/phosphor/bold/style.css">
+<link rel="stylesheet" href="vendor/phosphor/fill/style.css">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 <!-- login -->
 <div id="login" class="login" hidden>
   <div class="login-card">
+    <a class="back-site" href="index.html"><i class="ph-bold ph-arrow-left"></i>Вернуться на сайт</a>
     <div class="brand">NOVA<span>HOME</span></div>
     <h1>Панель управления</h1>
     <p class="muted">Вход только для владельца.</p>
@@ -39,6 +40,7 @@
       <button data-t="log">Журнал</button>
     </nav>
     <div class="top-r">
+      <a class="btn ghost back-site-top" href="index.html"><i class="ph-bold ph-arrow-left"></i><span class="txt">На сайт</span></a>
       <span class="saved" id="saveState"></span>
       <button class="btn ghost" id="discard" hidden>Отменить изменения</button>
       <button class="btn dark" id="publish"><i class="ph-bold ph-upload-simple"></i><span class="txt">Опубликовать</span><span class="dot" id="pubDot" hidden></span></button>
@@ -55,7 +57,7 @@
     <div class="modal-h"><button class="icon" id="upX"><i class="ph-bold ph-x"></i></button><div><b>Загрузка фото</b><small id="upSub">Ничего не выбрано</small></div><button class="icon" id="upAdd"><i class="ph-bold ph-plus"></i></button></div>
     <div class="drop" id="drop"><i class="ph-fill ph-images"></i><b>Перетащите файлы</b><span>или найдите фото на компьютере</span><button class="btn dark" id="upBrowse">Выбрать</button><input type="file" id="upFile" accept="image/*,.heic,.heif,image/heic,image/heif" multiple hidden></div>
     <div class="up-list" id="upList"></div>
-    <div class="modal-f"><span class="muted small">Фото сжимаются в браузере до 1600 px WebP — сайт останется быстрым</span><button class="btn primary" id="upGo" disabled>Загрузить</button></div>
+    <div class="modal-f"><span class="muted small">Фото сжимаются в браузере до 2400 px WebP — сайт останется быстрым</span><button class="btn primary" id="upGo" disabled>Загрузить</button></div>
   </div>
 </div>
 
@@ -64,5 +66,5 @@
 <div id="toast" class="toast" hidden></div>
 <script>window.NV_BOOK_API='https://novahome-booking.timurzakirov200528.workers.dev';</script>
 <script src="map.js"></script>
-<script src="admin.js"></script>
+<script src="admin.js?v=img2411"></script>
 </body></html>

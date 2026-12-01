@@ -4,7 +4,7 @@ var bar=document.createElement('div');bar.className='cat-view';bar.innerHTML='<b
 var cnt=document.getElementById('catCount');(cnt||grid).parentNode.insertBefore(bar,cnt||grid);
 var box=document.createElement('div');box.id='catMap';box.className='cat-map';box.hidden=true;grid.parentNode.insertBefore(box,grid.nextSibling);
 var ctl=null,J=null;
-function coords(){if(J)return Promise.resolve(J);return fetch('apartments.json',{cache:'force-cache'}).then(function(r){return r.json()}).then(function(j){J={};(Array.isArray(j)?j:(j.apts||Object.values(j))).forEach(function(a){J[a.id]=a});return J}).catch(function(){J={};return J})}
+function coords(){if(J)return Promise.resolve(J);return fetch((window.NV_ROOT||'')+'apartments.json',{cache:'force-cache'}).then(function(r){return r.json()}).then(function(j){J={};(Array.isArray(j)?j:(j.apts||Object.values(j))).forEach(function(a){J[a.id]=a});return J}).catch(function(){J={};return J})}
 function items(){var A=window.NV_APTS||{};return Array.prototype.map.call(grid.querySelectorAll('.cat-card'),function(c){var id=(c.getAttribute('href').match(/apartment-(\d+)/)||[])[1];var j=J[id]||{},cm=A[id]||{};var lat=cm.lat||j.lat,lng=cm.lng||j.lng;
   var im=c.querySelector('.im');var img=(im&&(im.getAttribute('data-bg-m')||im.getAttribute('data-bg')))||(im&&(im.style.backgroundImage||'').replace(/^url\(["']?|["']?\)$/g,''))||'';
   var searched=grid.classList.contains('searched'),na=c.classList.contains('na'),tot=c.querySelector('.nvs-tot b');var price=+(c.dataset.price||cm.price||j.price||0);

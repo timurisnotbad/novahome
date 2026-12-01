@@ -16,14 +16,14 @@ function count(){var c=document.getElementById('catCount');var m=c&&c.textConten
 /* ---------- desktop pills ---------- */
 var row=document.createElement('div');row.className='fx-row';
 var pills=G.map(function(g){var k=g.dataset.key;var w=document.createElement('div');w.className='fx-dd';w.dataset.k=k;
-  w.innerHTML='<button type="button" class="fx-pill" aria-haspopup="listbox" aria-expanded="false"><i class="ph-bold '+(ICON[k]||'ph-funnel')+'"></i><span class="l"></span><i class="ph-bold ph-caret-down cv"></i></button><div class="fx-pop" role="listbox"></div>';
+  w.innerHTML='<button type="button" class="fx-pill" aria-haspopup="listbox" aria-expanded="false"><i class="ph-bold '+(ICON[k]||'ph-funnel')+'"></i><span class="l"></span><i class="ph-bold ph-caret-down cv"></i></button><div class="fx-pop" role="listbox" aria-label="'+T(TITLE[k]||'Фильтр')+'"></div>';
   var btn=w.querySelector('.fx-pill'),pop=w.querySelector('.fx-pop');
   btn.addEventListener('click',function(e){e.stopPropagation();var o=!w.classList.contains('open');closeAll();if(o){fillPop(g,pop);w.classList.add('open');btn.setAttribute('aria-expanded','true')}});
   row.appendChild(w);return {g:g,w:w,btn:btn,pop:pop,k:k}});
 function fillPop(g,pop){pop.innerHTML='<div class="fx-h">'+T(TITLE[g.dataset.key]||'')+'</div>'+opts(g).map(function(o){return '<button type="button" role="option" class="fx-o'+(o.on?' on':'')+'" data-v="'+o.v.replace(/"/g,'&quot;')+'" aria-selected="'+o.on+'"><span>'+o.t+'</span><i class="ph-bold ph-check"></i></button>'}).join('');
   [].forEach.call(pop.querySelectorAll('.fx-o'),function(b){b.addEventListener('click',function(e){e.stopPropagation();pick(g,b.dataset.v);closeAll()})})}
 /* sort pill */
-var sortW=null;if(sortSel){sortW=document.createElement('div');sortW.className='fx-dd fx-sort';sortW.innerHTML='<button type="button" class="fx-pill" aria-haspopup="listbox" aria-expanded="false"><i class="ph-bold ph-arrows-down-up"></i><span class="l"></span><i class="ph-bold ph-caret-down cv"></i></button><div class="fx-pop right" role="listbox"></div>';
+var sortW=null;if(sortSel){sortW=document.createElement('div');sortW.className='fx-dd fx-sort';sortW.innerHTML='<button type="button" class="fx-pill" aria-haspopup="listbox" aria-expanded="false"><i class="ph-bold ph-arrows-down-up"></i><span class="l"></span><i class="ph-bold ph-caret-down cv"></i></button><div class="fx-pop right" role="listbox" aria-label="'+T('Сортировка')+'"></div>';
   var sb=sortW.querySelector('.fx-pill'),sp=sortW.querySelector('.fx-pop');
   sb.addEventListener('click',function(e){e.stopPropagation();var o=!sortW.classList.contains('open');closeAll();if(o){sp.innerHTML='<div class="fx-h">'+T('Сортировка')+'</div>'+[].map.call(sortSel.options,function(op){return '<button type="button" role="option" class="fx-o'+(op.value===sortSel.value?' on':'')+'" data-v="'+op.value+'"><span>'+op.textContent+'</span><i class="ph-bold ph-check"></i></button>'}).join('');
     [].forEach.call(sp.querySelectorAll('.fx-o'),function(b){b.addEventListener('click',function(ev){ev.stopPropagation();sortSel.value=b.dataset.v;sortSel.dispatchEvent(new Event('change',{bubbles:true}));sync();closeAll()})});sortW.classList.add('open');sb.setAttribute('aria-expanded','true')}});
