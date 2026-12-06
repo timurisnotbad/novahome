@@ -24,6 +24,7 @@ function go(lang){var pg=(location.pathname.split('/').pop()||'index.html')+loca
 function boot(){var pgn=location.pathname.split('/').pop()||'index.html',hasStatic=!/^(blog|apartment|admin)(\.html)?$/.test(pgn);
 if(ST){document.documentElement.lang=ST;live();document.querySelectorAll('.langsw button,.langdd-panel button').forEach(function(bt){var l=bt.getAttribute('data-lang');bt.classList.toggle('active',l===ST);bt.addEventListener('click',function(){if(l!==ST)go(l)})});var c=document.getElementById('langddCur'),ab=document.querySelector('.langdd-panel button[data-lang="'+ST+'"]');if(c&&ab)c.textContent=ab.dataset.short;return}
 if(hasStatic&&location.protocol!=='file:')document.querySelectorAll('.langsw button,.langdd-panel button').forEach(function(bt){var l=bt.getAttribute('data-lang');if(l==='en'||l==='uz')bt.addEventListener('click',function(e){e.stopImmediatePropagation();go(l)},true)});
-collect();document.querySelectorAll('.langsw button,.langdd-panel button').forEach(function(bt){bt.addEventListener('click',function(){apply(bt.getAttribute('data-lang'))})});var sv='ru';try{sv=localStorage.getItem('novahome_lang')||'ru'}catch(e){}if(sv!=='ru')apply(sv)}
+var sv='ru';try{sv=localStorage.getItem('novahome_lang')||'ru'}catch(e){}if(hasStatic&&location.protocol!=='file:'&&(sv==='en'||sv==='uz')){go(sv);return}
+collect();document.querySelectorAll('.langsw button,.langdd-panel button').forEach(function(bt){bt.addEventListener('click',function(){apply(bt.getAttribute('data-lang'))})});if(sv!=='ru')apply(sv)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

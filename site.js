@@ -78,7 +78,7 @@ var qs=new URLSearchParams(location.search);['type','complex','guests','extra'].
 })();
 addEventListener('hashchange',function(){if(mn&&mn.classList.contains('open')&&bt)bt.click()});
 /* hidden admin entry: 5 fast taps on the footer copyright */
-(function(){var el=document.querySelector('footer .copy');if(!el)return;var n=0,t;el.addEventListener('click',function(e){if(e.target.closest('a'))return;n++;clearTimeout(t);t=setTimeout(function(){n=0},1200);if(n>=5){n=0;location.href='admin.html'}})})();
+(function(){var el=document.querySelector('footer .copy');if(!el)return;var n=0,t;el.addEventListener('click',function(e){if(e.target.closest('a'))return;n++;clearTimeout(t);t=setTimeout(function(){n=0},1200);if(n>=5){n=0;location.href=(/\/(en|uz)\//.test(location.pathname)?'../':'')+'admin.html'}})})();
 /* lang dropdown */
 var ld=document.getElementById('langdd');if(ld){var lb=ld.querySelector('.langdd-btn'),lp=ld.querySelector('.langdd-panel');lb.addEventListener('click',function(e){e.stopPropagation();var o=!lp.classList.contains('open');lp.classList.toggle('open',o);lb.setAttribute('aria-expanded',o)});document.addEventListener('click',function(){lp.classList.remove('open');lb.setAttribute('aria-expanded','false')});
 lp.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){document.getElementById('langddCur').textContent=b.dataset.short})})}
