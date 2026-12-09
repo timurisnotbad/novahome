@@ -42,7 +42,7 @@ function money(n){return '$'+String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,' 
 function stripHtml(h){var d=document.createElement('div');d.innerHTML=String(h||'').replace(/<br\s*\/?>/gi,' ').replace(/<\/p>/gi,' ');return (d.textContent||'').replace(/\s+/g,' ').trim()}
 var $=function(id){return document.getElementById(id)};
 document.querySelectorAll('[data-t]').forEach(function(e){var k=e.getAttribute('data-t');if(T[k])e.innerHTML=T[k]});
-$('pbEb').textContent=T.eb;$('pbNote').textContent=T.note;
+$('pbEb').textContent=T.eb;
 function toast(t){var d=document.createElement('div');d.className='pb-toast';d.textContent=t;document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('on')});setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},400)},2400)}
 function msgBox(h,p,btn){$('pbTitle').textContent=h;$('pbChips').innerHTML='';$('pbNote').textContent='';$('pbGrid').innerHTML='<div class="pb-msg" style="grid-column:1/-1"><p>'+esc(p)+'</p><a class="btn btn-primary" href="'+IG+'" target="_blank" rel="noopener"><i class="ph-fill ph-telegram-logo"></i>'+T.write+'</a>'+(btn?' <button class="btn btn-ghost" type="button" onclick="location.reload()">'+T.retry+'</button>':'')+'</div>'}
 if(!code){msgBox(T.oldH,T.oldP);return}
@@ -57,8 +57,8 @@ function render(){
  if(!list.length){msgBox(T.oldH,T.oldP);return}
  $('pbTitle').textContent=T.title(list.length);
  var r0=list[0].check_in_rules||{},ci=(r0.arrival_time&&r0.arrival_time.from)||'14:00',co=(r0.departure_time&&r0.departure_time.to)||'11:00';
- var ch='';if(D1&&D2)ch+='<span><i class="ph-bold ph-calendar-check"></i>'+fd(D1)+' – '+fd(D2)+'</span><span><i class="ph-bold ph-calendar-blank"></i>'+T.nights(nights)+'</span>';
- if(g)ch+='<span><i class="ph-bold ph-users"></i>'+T.guests(g)+'</span>';ch+='<span><i class="ph-bold ph-clock"></i>'+T.inout(ci,co)+'</span>';
+ var rng=(D1&&D2)?(D1.getMonth()===D2.getMonth()&&L!=='en'?D1.getDate()+'–'+fd(D2):fd(D1)+' – '+fd(D2)):'';
+ var ch=rng?'<span><i class="ph-bold ph-calendar-check"></i>'+[rng,T.nights(nights),g?T.guests(g):''].filter(Boolean).join(' · ')+'</span>':'';
  $('pbChips').innerHTML=ch;
  var html=list.map(function(x){
   var c=aptCode(x.address),s=c&&A[c.id]||{},ok=true;
@@ -71,6 +71,7 @@ function render(){
   var gmax=+s.guests||0;
   var meta=[s.type,area?area+' '+T.area:'',gmax?T.upto(gmax):(beds?beds+' '+T.sleeps:'')].filter(Boolean).join(' · ');
   var qs=D1&&D2?'checkin='+basket.dates.begin_date+'&checkout='+basket.dates.end_date+(g?'&guests='+g:''):'';
+  if(qs&&day&&tot)qs+='&pb='+encodeURIComponent(code)+'&pp='+Math.round(day)+'&pt='+Math.round(tot);
   var page=s.url||'';var book=page?(qs?page+(page.indexOf('?')>-1?'&':'?')+qs:page):'';
   var gal='<div class="pb-gal"'+(book?' data-go="'+esc(book)+'"':'')+'>'+(ph.length?'<div class="pb-strip">'+ph.map(function(u,i){var k=list.indexOf(x);return '<img '+(i?'data-src':'src')+'="'+esc(u)+'" alt="'+esc(name)+', '+T.photo+' '+(i+1)+'"'+(i?'':(k<2?' fetchpriority="high"':' loading="lazy"'))+' decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">'}).join('')+'</div>':'<div class="pb-noph"><i class="ph-bold ph-image"></i></div>')+
    (s.tag?'<span class="pb-tag">'+esc(s.tag)+'</span>':'')+
@@ -100,6 +101,6 @@ F.then(function(d){
  if(d.gone||d.failure_description||!d.apartments){try{localStorage.removeItem('pb:'+code)}catch(e){}msgBox(T.oldH,T.oldP);return}
  try{localStorage.setItem('pb:'+code,JSON.stringify(d))}catch(e){}show(d)}).catch(function(){if(!shown)msgBox(T.errH,T.errP,1)});
 // page note from admin (optional, if the API host is reachable)
-if(L==='ru'){fetch(API+'/public/settings',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){if(s&&s.podborNote&&basket)$('pbNote').textContent=s.podborNote;else if(s&&s.podborNote)T.note=s.podborNote,$('pbNote').textContent=s.podborNote}).catch(function(){})}
+if(L==='ru'){fetch(API+'/public/settings',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){if(s&&s.podborNote&&basket)$('pbNote').textContent=s.podborNote;else if(s&&s.podborNote)$('pbNote').textContent=s.podborNote}).catch(function(){})}
 try{var b=JSON.stringify({p:'podborka',m:matchMedia('(max-width:760px)').matches?1:0});if(navigator.sendBeacon)navigator.sendBeacon(API+'/hit',new Blob([b],{type:'application/json'}))}catch(e){}
 })();

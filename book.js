@@ -17,12 +17,20 @@ function fmt(iso){var M=[NV_T('янв'),NV_T('фев'),NV_T('мар'),NV_T('ап
 function nights(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
 function disc(n){return n>=30?20:n>=7?10:0}
 function gdisc(){var g=window.NV_GUEST;return g&&g.token?(g.discount||5):0}
-function total(price,n){var sub=price*n;var d=disc(n)+gdisc();return sub-Math.round(sub*d/100)}
+function total(price,n){var sub=price*n;return sub-Math.round(sub*disc(n)/100)-n*Math.round(price*gdisc()/100)}
+function offerFor(ci,co){var o=window.NV_OFFER;return o&&o.from===ci&&o.to===co&&o.total>0?o:null}
 
 /* ---------- apartment page ---------- */
 var pc=document.getElementById('pc');
 if(pc){
   var APT=pc.dataset.apt,P=+pc.dataset.price,bk=document.getElementById('bookBtn');
+  (function(){var q=new URLSearchParams(location.search),k=(q.get('pb')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,32),a=q.get('checkin'),b2=q.get('checkout');var SK='nvOffer:'+APT;
+    function apply(o){window.NV_OFFER=o;try{sessionStorage.setItem(SK,JSON.stringify(o))}catch(e){}if(window.NV_CAL)window.NV_CAL.recalc()}
+    if(!k){try{var sv=JSON.parse(sessionStorage.getItem(SK)||'null');if(sv){window.NV_OFFER=sv;if(window.NV_CAL)window.NV_CAL.recalc()}}catch(e){}return}
+    if(!a||!b2)return;var pp=+q.get('pp')||0,pt=+q.get('pt')||0;if(pp&&pt)apply({code:k,from:a,to:b2,day:pp,total:pt});
+    fetch('https://realtycalendar.ru/external/v1/baskets/'+k+'/info').then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.apartments)return;if(!d.dates||d.dates.begin_date!==a||d.dates.end_date!==b2)return;
+      var x=d.apartments.filter(function(y){var m=/([A-Za-zА-Яа-я])\s*-\s*(\d{1,4})\s*$/.exec(String(y.address||''));return m&&('000'+m[2]).slice(-3)===APT})[0];if(!x||!x.prices)return;
+      var day=Math.round(+x.prices.day_amount||0),tot=Math.round(+x.prices.amount||0);if(day&&tot)apply({code:k,from:a,to:b2,day:day,total:tot})}).catch(function(){})})();
   var st=document.createElement('div');st.className='bk-status';st.innerHTML='<span class="dot"></span><span class="t">Проверяем свободные даты…</span>';bk.parentNode.insertBefore(st,bk);
   var last=0,inflight=null,lg=document.querySelector('.cal-legend'),cal=document.getElementById('cal');
   function ago(){var s=Math.round((Date.now()-last)/1000);return s<10?NV_T('только что'):s<60?s+NV_T(' сек назад'):Math.round(s/60)+NV_T(' мин назад')}
@@ -50,14 +58,14 @@ function pageImg(apt){var c=document.querySelector('[data-apt="'+apt+'"] .im,.ca
 /* ---------- form sheet ---------- */
 var sheet;
 function openForm(apt,price,ci,co,guests,title){
-  var n=nights(ci,co),tot=total(price,n);
+  var n=nights(ci,co),OFR=offerFor(ci,co),tot=OFR?OFR.total:total(price,n);
   if(!sheet){sheet=document.createElement('div');sheet.className='bk-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','bkT');document.body.appendChild(sheet);
     sheet.addEventListener('click',function(e){if(e.target===sheet||e.target.closest('.bk-x'))closeForm()});addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('on'))closeForm()})}
   var saved={};try{saved=JSON.parse(localStorage.getItem('nvGuestContact')||'{}')}catch(e){}if(window.NV_GUEST){saved.name=saved.name||window.NV_GUEST.name;saved.email=saved.email||window.NV_GUEST.email}
   sheet.innerHTML='<form class="bk-card" novalidate>'+
    '<button type="button" class="bk-x" aria-label="Закрыть"><i class="ph-bold ph-x"></i></button>'+
    '<div class="eyebrow">Бронирование</div><h3 id="bkT">'+esc(title)+'</h3>'+
-   '<div class="bk-sum"><div><small>Заезд</small><b>'+fmt(ci)+'</b></div><i class="ph-bold ph-arrow-right"></i><div><small>Выезд</small><b>'+fmt(co)+'</b></div><div class="bk-tot"><small>'+n+' '+word(n)+' · '+guests+NV_T(' гост.')+(gdisc()?NV_T(' · профиль −')+gdisc()+'%':'')+'</small><b>$'+tot+'</b></div></div>'+(gdisc()?'':'<div class="bk-promo"><i class="ph-fill ph-gift"></i><span>Профиль гостя даёт ещё <b>−5%</b> на эту и все следующие брони.</span><button type="button" class="nv-reg-open" id="bkReg">Получить</button></div>')+
+   '<div class="bk-sum"><div><small>Заезд</small><b>'+fmt(ci)+'</b></div><i class="ph-bold ph-arrow-right"></i><div><small>Выезд</small><b>'+fmt(co)+'</b></div><div class="bk-tot"><small>'+n+' '+word(n)+' · '+guests+NV_T(' гост.')+(OFR?NV_T(' · индивидуальная цена'):gdisc()?NV_T(' · профиль −')+gdisc()+'%':'')+'</small><b>$'+tot+'</b></div></div>'+(gdisc()||OFR?'':'<div class="bk-promo"><i class="ph-fill ph-gift"></i><span>Профиль гостя даёт ещё <b>−5%</b> на эту и все следующие брони.</span><button type="button" class="nv-reg-open" id="bkReg">Получить</button></div>')+
    '<label>Имя и фамилия<input name="name" autocomplete="name" required minlength="2" value="'+esc(saved.name||'')+'"></label>'+
    '<label>Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+998 90 000 00 00" value="'+esc(saved.phone||'')+'"></label>'+
    '<div class="bk-seg" role="radiogroup" aria-label="Мессенджер"><label><input type="radio" name="messenger" value="Telegram" checked><span><i class="ph-fill ph-telegram-logo"></i>Telegram</span></label><label><input type="radio" name="messenger" value="WhatsApp"><span><i class="ph-fill ph-whatsapp-logo"></i>WhatsApp</span></label></div>'+
@@ -75,7 +83,7 @@ function openForm(apt,price,ci,co,guests,title){
   var onG=function(){document.removeEventListener('nv:guest',onG);if(sheet.classList.contains('on'))openForm(apt,price,ci,co,guests,title)};document.addEventListener('nv:guest',onG);
   var arrI=f.querySelector('[name=arrival]'),arrH=f.querySelector('#arrHint');function arrChk(){var h=parseInt(arrI.value,10);arrH.hidden=!(h>=5&&h<14)}arrI.addEventListener('change',arrChk);
   f.addEventListener('submit',function(ev){ev.preventDefault();err.hidden=true;
-    var fd=new FormData(f),d={title:title,apt:apt,checkin:ci,checkout:co,guests:guests,total:'$'+tot,gtoken:(window.NV_GUEST&&window.NV_GUEST.token)||'',lang:document.documentElement.lang||'ru',name:fd.get('name'),phone:fd.get('phone'),messenger:fd.get('messenger'),email:fd.get('email'),arrival:(fd.get('arrival')||'14:00').trim()||'14:00',comment:fd.get('comment'),website:fd.get('website'),agree:!!fd.get('agree')};
+    var fd=new FormData(f),d={title:title,apt:apt,checkin:ci,checkout:co,guests:guests,total:'$'+tot,gtoken:(window.NV_GUEST&&window.NV_GUEST.token)||'',lang:document.documentElement.lang||'ru',name:fd.get('name'),phone:fd.get('phone'),messenger:fd.get('messenger'),email:fd.get('email'),arrival:(fd.get('arrival')||'14:00').trim()||'14:00',comment:(fd.get('comment')||'')+(OFR?(fd.get('comment')?'\n':'')+'Цена из подборки '+OFR.code+': $'+OFR.total+' ($'+OFR.day+'/сутки)':''),website:fd.get('website'),agree:!!fd.get('agree')};
     var bad=!d.name||d.name.trim().length<2?'name':!/^\+?[\d\s()-]{7,20}$/.test(d.phone||'')?'phone':d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)?'email':!d.agree?'agree':'';
     if(bad){var el=f.elements[bad];el.focus();err.textContent={name:NV_T('Укажите имя'),phone:NV_T('Проверьте номер телефона'),email:NV_T('Проверьте email'),agree:NV_T('Подтвердите согласие с офертой')}[bad];err.hidden=false;return}
     try{localStorage.setItem('nvGuestContact',JSON.stringify({name:d.name,phone:d.phone,email:d.email}))}catch(e){}

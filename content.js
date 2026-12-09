@@ -49,7 +49,7 @@ load().then(function(D){
     function nav(d){open((cur+d+ph.length)%ph.length)}
     lbx.querySelector('.lb-x').onclick=close;lbx.querySelector('.lb-p').onclick=function(){nav(-1)};lbx.querySelector('.lb-n').onclick=function(){nav(1)};lbx.addEventListener('click',function(e){if(e.target===lbx)close()});
     addEventListener('keydown',function(e){if(!lbx.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')nav(-1);if(e.key==='ArrowRight')nav(1)});
-    gal.querySelectorAll('.g').forEach(function(x,i){x.addEventListener('click',function(){open(i)})});
+    gal.querySelectorAll('.g').forEach(function(x,i){x.addEventListener('click',function(){open(i)})});var tx=0;lbx.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});lbx.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)nav(d<0?1:-1)},{passive:true});
     if(mob&&ph.length>1){var c=document.createElement('div');c.className='gal-cnt';c.textContent='1 / '+ph.length;gal.parentNode.style.position='relative';gal.parentNode.appendChild(c);gal.addEventListener('scroll',function(){c.textContent=(Math.round(gal.scrollLeft/gal.clientWidth)+1)+' / '+ph.length},{passive:true})}
   }
   /* ---- catalog cards (booking.html) + index articles ---- */
