@@ -616,3 +616,30 @@ html.ph-wait [class^="ph-"]::before,html.ph-wait [class*=" ph-"]::before{visibil
 .book-panel .head .tiny,.book-panel .terms,.book-panel .book-foot>span:first-child{display:none}
 .book-panel .book-foot{margin-top:6px;font-size:11.5px;color:var(--muted2)}
 }
+/* v6.3 — dark steps, hero video, compact footer on mobile */
+.step{background:var(--ink2);color:#fff}
+.step .num{color:rgba(255,255,255,.1)}
+.step i{background:rgba(255,255,255,.08);color:#fff}
+.step h3{color:#fff}
+.step p{color:rgba(255,255,255,.62)}
+.mh-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.mh-vid.on{opacity:1}
+@media(max-width:760px){
+.step{padding:22px 20px}
+.step i{margin-bottom:22px;width:46px;height:46px;font-size:22px}
+.step .num{font-size:48px;right:18px;top:12px}
+.state{padding:28px 20px;row-gap:22px;border-radius:24px}
+.state h2{font-size:24px;line-height:1.28;margin:14px 0 6px}
+.state .side{flex-wrap:nowrap;align-items:flex-end;gap:14px;padding-top:22px}
+.state .sig{font-size:16px}
+.state .sig small{font-size:11.5px}
+.sig-img{width:96px}
+.contacts{grid-template-columns:1fr;gap:0;text-align:right;font-size:16.5px;line-height:1.3}
+.contacts a{white-space:nowrap}
+.contacts small{font-size:11.5px;margin:0 0 8px}
+.contacts small:last-child{margin-bottom:0}
+.fcols{grid-template-columns:1fr 1fr;gap:20px 16px;margin:30px auto 20px}
+.fcols>div:last-child{grid-column:1/-1}
+.fcols .fh{font-size:11.5px;margin-bottom:6px}
+.fcols a{min-height:38px;font-size:15px;padding:4px 0}
+}

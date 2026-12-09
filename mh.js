@@ -51,4 +51,11 @@ function guests(){var g=st.g;
 root.querySelector('[data-cal]').addEventListener('click',cal);
 if('IntersectionObserver' in window){new IntersectionObserver(function(e){document.body.classList.toggle('mh-in',e[0].isIntersecting)},{threshold:.15}).observe(root)}
 root.querySelector('[data-gst]').addEventListener('click',guests);
+/* hero video: loads after the page, lighter file on slow networks, skipped on Save-Data / 2G */
+(function(){var v=root.querySelector('.mh-vid');if(!v||!matchMedia('(max-width:760px)').matches)return;
+ var c=navigator.connection||{},et=c.effectiveType||'';if(c.saveData||/2g/.test(et)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ var small=et==='3g'||(c.downlink&&c.downlink<3)||(screen.width*(devicePixelRatio||1)<700);
+ function go(){v.src=small?v.dataset.srcS:v.dataset.src;v.addEventListener('playing',function(){v.classList.add('on')},{once:true});var p=v.play();if(p&&p.catch)p.catch(function(){})}
+ if(document.readyState==='complete')setTimeout(go,300);else addEventListener('load',function(){setTimeout(go,300)},{once:true});
+ document.addEventListener('visibilitychange',function(){if(!v.src)return;document.hidden?v.pause():v.play().catch(function(){})})})();
 })();
