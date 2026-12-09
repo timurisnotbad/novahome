@@ -53,7 +53,7 @@ function code(t){var m=/saferents\.ru\/k\/([A-Za-z0-9]+)/.exec(t||'')||/novahome
 function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);var x=$('txt');x.focus();x.select();try{document.execCommand('copy')}catch(e){}return Promise.resolve()}
 function build(k){st('Загружаем подборку…');
  fetch(RC+k+'/info').then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
-  var A=d.apartments||[];if(!A.length)throw 404;var n=A.filter(function(a){return a.availability==='available'}).length;
+  var A=d.apartments||[];if(!A.length)throw 404;var n=A.length;
   var b=d.dates||{},nights=Math.max(0,Math.round((new Date(b.end_date)-new Date(b.begin_date))/864e5)),g=+d.guests_count||1;
   var t=tpl.replace(/\{даты\}/g,dm(b.begin_date)+' – '+dm(b.end_date)).replace(/\{ночи\}/g,nights+' '+pl(nights,'ночь','ночи','ночей')).replace(/\{гости\}/g,g+' '+pl(g,'гость','гостя','гостей')).replace(/\{количество\}/g,n).replace(/\{ссылка\}/g,SITE+k);
   $('txt').value=t;$('out').className='out on';$('open').href=SITE+k;
