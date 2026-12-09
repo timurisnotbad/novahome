@@ -2,7 +2,7 @@
 (function(){
 var RC='https://realtycalendar.ru/external/v1/baskets/';
 var API=(window.NV_BOOK_API||'https://novahome-booking.timurzakirov200528.workers.dev').replace(/\/$/,'');
-var IG='https://ig.me/m/novahome_uzb';
+var IG='https://t.me/novahome_uzb';
 var q=new URLSearchParams(location.search);
 var code=(q.get('k')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,32);
 var nl=(q.get('l')||navigator.language||'ru').slice(0,2).toLowerCase();
@@ -12,7 +12,7 @@ var T={
 ru:{eb:'Подборка Nova Home',title:function(n){return 'Подобрали для вас '+n+' '+pl(n,'квартиру','квартиры','квартир')},nights:function(n){return n+' '+pl(n,'ночь','ночи','ночей')},guests:function(n){return n+' '+pl(n,'гость','гостя','гостей')},
  inout:function(a,b){return 'Заезд с '+a+' · выезд до '+b},note:'Листайте фото каждой квартиры. Цены — для ваших дат. Какая понравится, напишите нам — сразу закрепим за вами.',
  floor:'этаж',area:'м²',rooms:function(n){return n+' '+pl(n,'комната','комнаты','комнат')},sleeps:'спальных мест',night:'/ сутки',total:function(n){return 'итого за '+n+' '+pl(n,'ночь','ночи','ночей')},
- want:'Хочу эту квартиру',book:'Забронировать на сайте',na:'Уже занята',naText:'Уже занята — напишите, подберём другую',write:'Написать нам',
+ want:'Написать менеджеру',book:'Забронировать',upto:function(n){return 'до '+n+' '+pl(n,'гостя','гостей','гостей')},block:'блок',na:'Уже занята',naText:'Уже занята — напишите, подберём другую',write:'Написать нам',
  msg:function(name,a,b){return 'Здравствуйте! Хочу забронировать '+name+' на '+a+' – '+b},copied:'Текст скопирован — вставьте в чат',
  oldH:'Подборка устарела',oldP:'Напишите нам — пришлём свежую подборку на ваши даты.',errH:'Не удалось загрузить подборку',errP:'Проверьте интернет и обновите страницу или напишите нам.',retry:'Обновить',
  mon:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
@@ -20,7 +20,7 @@ ru:{eb:'Подборка Nova Home',title:function(n){return 'Подобрали
 en:{eb:'Nova Home selection',title:function(n){return n+(n===1?' apartment':' apartments')+' picked for you'},nights:function(n){return n+(n===1?' night':' nights')},guests:function(n){return n+(n===1?' guest':' guests')},
  inout:function(a,b){return 'Check-in from '+a+' · check-out by '+b},note:'Swipe through the photos of each apartment. Prices are for your dates. Tell us which one you like — we will hold it for you.',
  floor:'floor',area:'m²',rooms:function(n){return n+(n===1?' room':' rooms')},sleeps:'sleeping places',night:'/ night',total:function(n){return 'total for '+n+(n===1?' night':' nights')},
- want:'I want this one',book:'Book on the website',na:'Already booked',naText:'Already booked — message us and we will find another',write:'Message us',
+ want:'Message our manager',book:'Book',upto:function(n){return 'up to '+n+(n===1?' guest':' guests')},block:'block',na:'Already booked',naText:'Already booked — message us and we will find another',write:'Message us',
  msg:function(name,a,b){return 'Hello! I would like to book '+name+' for '+a+' – '+b},copied:'Text copied — paste it into the chat',
  oldH:'This selection has expired',oldP:'Message us and we will send a fresh selection for your dates.',errH:'Could not load the selection',errP:'Check your connection and refresh the page, or message us.',retry:'Refresh',
  mon:['January','February','March','April','May','June','July','August','September','October','November','December'],
@@ -28,7 +28,7 @@ en:{eb:'Nova Home selection',title:function(n){return n+(n===1?' apartment':' ap
 uz:{eb:'Nova Home tanlovi',title:function(n){return 'Siz uchun '+n+' ta apartament tanladik'},nights:function(n){return n+' kecha'},guests:function(n){return n+' mehmon'},
  inout:function(a,b){return 'Kirish '+a+' dan · chiqish '+b+' gacha'},note:'Har bir apartament suratlarini varaqlang. Narxlar sizning sanalaringiz uchun. Qaysi biri yoqsa, yozing — darhol siz uchun band qilamiz.',
  floor:'qavat',area:'m²',rooms:function(n){return n+' xona'},sleeps:'yotoq joyi',night:'/ kecha',total:function(n){return n+' kecha uchun jami'},
- want:'Shu apartament kerak',book:'Saytda bron qilish',na:'Band',naText:'Band — yozing, boshqasini topamiz',write:'Bizga yozing',
+ want:'Menejerga yozish',book:'Bron qilish',upto:function(n){return n+' mehmongacha'},block:'blok',na:'Band',naText:'Band — yozing, boshqasini topamiz',write:'Bizga yozing',
  msg:function(name,a,b){return 'Assalomu alaykum! '+name+' ni '+a+' – '+b+' sanalariga bron qilmoqchiman'},copied:'Matn nusxalandi — chatga joylang',
  oldH:'Tanlov eskirgan',oldP:'Bizga yozing — sanalaringizga yangi tanlov yuboramiz.',errH:'Tanlovni yuklab boʻlmadi',errP:'Internetni tekshirib, sahifani yangilang yoki bizga yozing.',retry:'Yangilash',
  mon:['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'],
@@ -44,7 +44,7 @@ var $=function(id){return document.getElementById(id)};
 document.querySelectorAll('[data-t]').forEach(function(e){var k=e.getAttribute('data-t');if(T[k])e.innerHTML=T[k]});
 $('pbEb').textContent=T.eb;$('pbNote').textContent=T.note;
 function toast(t){var d=document.createElement('div');d.className='pb-toast';d.textContent=t;document.body.appendChild(d);requestAnimationFrame(function(){d.classList.add('on')});setTimeout(function(){d.classList.remove('on');setTimeout(function(){d.remove()},400)},2400)}
-function msgBox(h,p,btn){$('pbTitle').textContent=h;$('pbChips').innerHTML='';$('pbNote').textContent='';$('pbGrid').innerHTML='<div class="pb-msg" style="grid-column:1/-1"><p>'+esc(p)+'</p><a class="btn btn-primary" href="'+IG+'" target="_blank" rel="noopener"><i class="ph-fill ph-instagram-logo"></i>'+T.write+'</a>'+(btn?' <button class="btn btn-ghost" type="button" onclick="location.reload()">'+T.retry+'</button>':'')+'</div>'}
+function msgBox(h,p,btn){$('pbTitle').textContent=h;$('pbChips').innerHTML='';$('pbNote').textContent='';$('pbGrid').innerHTML='<div class="pb-msg" style="grid-column:1/-1"><p>'+esc(p)+'</p><a class="btn btn-primary" href="'+IG+'" target="_blank" rel="noopener"><i class="ph-fill ph-telegram-logo"></i>'+T.write+'</a>'+(btn?' <button class="btn btn-ghost" type="button" onclick="location.reload()">'+T.retry+'</button>':'')+'</div>'}
 if(!code){msgBox(T.oldH,T.oldP);return}
 var site=null,basket=null,failed=false;
 function aptCode(addr){var m=/([A-Za-zА-Яа-я])\s*-\s*(\d{1,4})\s*$/.exec(String(addr||''));return m?{label:'NEST '+m[1].toUpperCase().replace('А','A').replace('В','B')+'-'+m[2],id:('000'+m[2]).slice(-3),block:m[1].toUpperCase()}:null}
@@ -67,18 +67,19 @@ function render(){
   var pr=x.prices||{},day=+pr.day_amount||0,tot=+pr.amount||0;
   var ph=(x.photos||[]).map(function(p){return p&&p.url}).filter(Boolean);
   if(!ph.length&&s.img)ph=['assets/'+s.img];
-  var eb=['Nest One'+(c?' · '+(L==='en'?'Block ':L==='uz'?'':'блок ')+c.block+(L==='uz'?' blok':''):''),floor?(L==='en'?T.floor+' '+floor:floor+' '+T.floor):'',view].filter(Boolean).join(' · ');
-  var meta=[s.type,area?area+' '+T.area:'',rooms?T.rooms(rooms):'',beds?beds+' '+T.sleeps:''].filter(Boolean).join(' · ');
-  var desc=stripHtml(x.desc)||s.desc||'';
+  var eb=['Nest One'+(c?' · '+(L==='en'?'Block ':L==='uz'?'':T.block+' ')+c.block+(L==='uz'?' '+T.block:''):''),floor?(L==='en'?T.floor+' '+floor:floor+' '+T.floor):''].filter(Boolean).join(' · ');
+  var gmax=+s.guests||0;
+  var meta=[s.type,area?area+' '+T.area:'',gmax?T.upto(gmax):(beds?beds+' '+T.sleeps:'')].filter(Boolean).join(' · ');
   var qs=D1&&D2?'checkin='+basket.dates.begin_date+'&checkout='+basket.dates.end_date+(g?'&guests='+g:''):'';
   var page=s.url||'';var book=page?(qs?page+(page.indexOf('?')>-1?'&':'?')+qs:page):'';
-  var gal='<div class="pb-gal">'+(ph.length?'<div class="pb-strip">'+ph.map(function(u,i){var k=list.indexOf(x);return '<img '+(i?'data-src':'src')+'="'+esc(u)+'" alt="'+esc(name)+', '+T.photo+' '+(i+1)+'"'+(i?'':(k<2?' fetchpriority="high"':' loading="lazy"'))+' decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">'}).join('')+'</div>':'<div class="pb-noph"><i class="ph-bold ph-image"></i></div>')+
-   (ok?(s.tag?'<span class="pb-tag">'+esc(s.tag)+'</span>':''):'<span class="pb-na">'+T.na+'</span>')+
+  var gal='<div class="pb-gal"'+(book?' data-go="'+esc(book)+'"':'')+'>'+(ph.length?'<div class="pb-strip">'+ph.map(function(u,i){var k=list.indexOf(x);return '<img '+(i?'data-src':'src')+'="'+esc(u)+'" alt="'+esc(name)+', '+T.photo+' '+(i+1)+'"'+(i?'':(k<2?' fetchpriority="high"':' loading="lazy"'))+' decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">'}).join('')+'</div>':'<div class="pb-noph"><i class="ph-bold ph-image"></i></div>')+
+   (s.tag?'<span class="pb-tag">'+esc(s.tag)+'</span>':'')+
    (ph.length>1?'<span class="pb-cnt">1 / '+ph.length+'</span><button type="button" class="pb-arr l" aria-label="‹"><i class="ph-bold ph-caret-left"></i></button><button type="button" class="pb-arr r" aria-label="›"><i class="ph-bold ph-caret-right"></i></button>':'')+'</div>';
   var msg=T.msg(name+(c&&s.name?' ('+c.label.replace('NEST ','')+')':''),D1?fd(D1):'',D2?fd(D2):'');
-  var btns=ok?'<a class="btn btn-primary" href="'+IG+'" target="_blank" rel="noopener" data-msg="'+esc(msg)+'"><i class="ph-fill ph-instagram-logo"></i>'+T.want+'</a>'+(book?'<a class="btn btn-ghost" href="'+esc(book)+'">'+T.book+'</a>':''):'<a class="btn btn-ghost" href="'+IG+'" target="_blank" rel="noopener">'+T.naText+'</a>';
-  return '<article class="pb-card'+(ok?'':' na')+'">'+gal+'<div class="pb-bd"><div class="eyebrow">'+esc(eb)+'</div><h3>'+esc(name)+'</h3><div class="m">'+esc(meta)+'</div>'+(desc?'<p class="ds">'+esc(desc)+'</p>':'')+
-   (day?'<div class="pb-pr"><div class="pd"><b>'+money(day)+'</b><span>'+T.night+'</span></div>'+(tot&&nights?'<div class="pb-tot">'+T.total(nights)+'<b>'+money(tot)+'</b></div>':'')+'</div>':'')+
+  var btns='<a class="btn btn-primary" href="'+IG+'" target="_blank" rel="noopener" data-msg="'+esc(msg)+'"><i class="ph-fill ph-telegram-logo"></i>'+T.want+'</a>'+(book?'<a class="btn btn-ghost" href="'+esc(book+'#pc')+'">'+T.book+'</a>':'');
+  var head='<div class="eyebrow">'+esc(eb)+'</div><h3>'+esc(name)+(book?'<i class="ph-bold ph-caret-right"></i>':'')+'</h3><div class="m">'+esc(meta)+'</div>';
+  return '<article class="pb-card">'+gal+'<div class="pb-bd">'+(book?'<a class="pb-hd" href="'+esc(book)+'">'+head+'</a>':'<div class="pb-hd">'+head+'</div>')+
+   (day?'<div class="pb-pr"><div class="pd"><b>'+money(day)+'</b><span>'+T.night+'</span></div>'+(tot&&nights>1?'<div class="pb-tot">'+T.total(nights)+' <b>'+money(tot)+'</b></div>':'')+'</div>':'')+
    '<div class="pb-btns">'+btns+'</div></div></article>';
  }).join('');
  $('pbGrid').innerHTML=html;
@@ -87,6 +88,7 @@ function render(){
   var warm=function(){ld(1);gx.removeEventListener('pointerenter',warm);gx.removeEventListener('touchstart',warm)};gx.addEventListener('pointerenter',warm,{passive:true});gx.addEventListener('touchstart',warm,{passive:true});
   s.addEventListener('scroll',function(){var i=Math.round(s.scrollLeft/w());ld(i);c.textContent=Math.min(n,i+1)+' / '+n},{passive:true});
   gx.querySelector('.l').onclick=function(){s.scrollBy({left:-w(),behavior:'smooth'})};gx.querySelector('.r').onclick=function(){s.scrollBy({left:w(),behavior:'smooth'})}});
+ $('pbGrid').querySelectorAll('.pb-gal[data-go]').forEach(function(gx){var sx=0,st=0;gx.addEventListener('pointerdown',function(e){sx=e.clientX;st=(gx.querySelector('.pb-strip')||{}).scrollLeft||0},{passive:true});gx.addEventListener('click',function(e){if(e.target.closest('.pb-arr'))return;var s2=gx.querySelector('.pb-strip');if(Math.abs(e.clientX-sx)>8||(s2&&Math.abs(s2.scrollLeft-st)>8))return;location.href=gx.dataset.go})});
  $('pbGrid').querySelectorAll('[data-msg]').forEach(function(b){b.addEventListener('click',function(){try{navigator.clipboard.writeText(b.dataset.msg).then(function(){toast(T.copied)})}catch(e){}})});
 }
 var shown='';

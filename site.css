@@ -599,3 +599,20 @@ html.ph-wait [class^="ph-"]::before,html.ph-wait [class*=" ph-"]::before{visibil
 .cat-grid .cat-card:not(.na) .nvs-tot b{color:#fff}
 }
 @media(max-width:760px){body.mh-in .mdock{opacity:0!important;pointer-events:none!important;transform:translateX(60px)}.mdock{transition:opacity .3s,transform .3s}}
+/* v6.1 — search results: only free apartments; compact pill; clean booking panel on mobile */
+.searched .cat-card.na,.searched .av-sep{display:none!important}
+.av-pill{left:50%;right:auto;transform:translate(-50%,120%);width:auto;max-width:calc(100% - 24px);padding:8px 8px 8px 14px;gap:10px;border-radius:999px}
+.av-pill.on{transform:translate(-50%,0)}
+.av-pill .av-go{flex-direction:row;gap:10px}
+.av-pill .av-go>span{display:flex;flex-direction:column;min-width:0}
+.av-pill .av-go>i{font-size:20px}
+.av-pill b{font-size:14px;white-space:nowrap}
+.av-pill small{font-size:11.5px;white-space:nowrap}
+.av-pill em{padding:9px 12px;border:0;border-radius:999px;background:var(--ink2);color:var(--paper);font-size:12.5px}
+@media(max-width:760px){
+.book-panel{background:#fff;border:1px solid #ececec;padding:20px 16px 16px}
+.book-panel .head{margin-bottom:12px}
+.book-panel h2{font-size:28px;margin-top:6px}
+.book-panel .head .tiny,.book-panel .terms,.book-panel .book-foot>span:first-child{display:none}
+.book-panel .book-foot{margin-top:6px;font-size:11.5px;color:var(--muted2)}
+}

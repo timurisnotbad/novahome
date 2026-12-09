@@ -177,7 +177,7 @@ function set(p){try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}window.N
 var reg=document.getElementById('nvReg'),prof=document.getElementById('nvProfile');if(!reg)return;
 var p=get();window.NV_GUEST=p;dispatchEvent(new Event('nv:guest'));
 function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function renderAcc(){var na=document.querySelector('.nav-actions');if(!na)return;var old=document.getElementById('nvAccW');if(old)old.remove();var g=get();
+function renderAcc(){var na=document.querySelector('.nav-actions');if(!na)return;if(!document.getElementById('nvAccCrit')){var cs=document.createElement('style');cs.id='nvAccCrit';cs.textContent='.nv-accm{position:absolute;opacity:0;pointer-events:none}.nv-accw.open .nv-accm{opacity:1;pointer-events:auto}';document.head.insertBefore(cs,document.head.firstChild)}var old=document.getElementById('nvAccW');if(old)old.remove();var g=get();
   var w=document.createElement('div');w.id='nvAccW';w.className='nv-accw';
   if(g&&g.token){var nm=(g.name||'').trim(),first=nm.split(' ')[0]||'Профиль',d=g.discount||5;
     w.innerHTML='<button type="button" id="nvAcc" class="nv-acc on" aria-haspopup="true" aria-expanded="false"><span class="av">'+esc2(first.charAt(0).toUpperCase())+'</span><span class="nm">'+esc2(first)+'</span><b>−'+d+'%</b></button>'+
