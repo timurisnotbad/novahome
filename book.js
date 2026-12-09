@@ -52,13 +52,14 @@ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{typ
 
 
 /* ---------- success screen loader (v4) ---------- */
-function loadOK(cb){if(window.NV_OK)return cb();var sc=document.createElement('script');sc.src=(window.NV_ROOT||'')+'success.js?v=v4';sc.onload=cb;sc.onerror=function(){window.NV_OK=null};document.head.appendChild(sc)}
+function loadOK(cb){if(window.NV_OK)return cb();if(window.__nvOKq){window.__nvOKq.push(cb);return}window.__nvOKq=[cb];var sc=document.createElement('script');sc.src=(window.NV_ROOT||'')+'success.js?v=v64';sc.onload=function(){var q=window.__nvOKq||[];window.__nvOKq=null;q.forEach(function(f){try{f()}catch(e){}})};sc.onerror=function(){window.NV_OK=null;window.__nvOKq=null};document.head.appendChild(sc)}
 function pageFloor(){var els=document.querySelectorAll('div,dt,span,small');for(var i=0;i<els.length;i++){var t=els[i].textContent.trim();if((t==='Этаж'||t==='Floor'||t==='Qavat')&&els[i].nextElementSibling){var n=parseInt(els[i].nextElementSibling.textContent,10);if(n>0&&n<60)return n}}return ''}
 function pageImg(apt){var c=document.querySelector('[data-apt="'+apt+'"] .im,.cat-card[data-id="'+apt+'"] .im');if(c){var m=(c.style.backgroundImage||'').match(/url\(["']?([^"')]+)/);if(m)return m[1]}var og=document.querySelector('meta[property="og:image"]');if(og&&/apartment-/.test(location.pathname))return (window.NV_ROOT||'')+og.content.replace(/^https?:\/\/[^\/]+\//,'');return ''}
 /* ---------- form sheet ---------- */
 var sheet;
 function openForm(apt,price,ci,co,guests,title){
   var n=nights(ci,co),OFR=offerFor(ci,co),tot=OFR?OFR.total:total(price,n);
+  loadOK(function(){});try{var pi=new Image();pi.src=(window.NV_ROOT||'')+(matchMedia('(max-width:760px)').matches?'assets/nest-one-poster-s.webp':'assets/nest-one-poster.webp')}catch(_){}
   if(!sheet){sheet=document.createElement('div');sheet.className='bk-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','bkT');document.body.appendChild(sheet);
     sheet.addEventListener('click',function(e){if(e.target===sheet||e.target.closest('.bk-x'))closeForm()});addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('on'))closeForm()})}
   var saved={};try{saved=JSON.parse(localStorage.getItem('nvGuestContact')||'{}')}catch(e){}if(window.NV_GUEST){saved.name=saved.name||window.NV_GUEST.name;saved.email=saved.email||window.NV_GUEST.email}

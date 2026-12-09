@@ -179,6 +179,9 @@ window.nvApplyDisc=nvApplyDisc;document.addEventListener('nv:guest',nvApplyDisc)
 var K='nvGuest',API=(window.NV_BOOK_API||'').replace(/\/$/,'');
 function get(){try{return JSON.parse(localStorage.getItem(K)||'null')}catch(e){return null}}
 function set(p){try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}window.NV_GUEST=p;dispatchEvent(new Event('nv:guest'));document.dispatchEvent(new CustomEvent('nv:guest',{detail:p}))}
+(function(){var m=document.getElementById('mnav');if(!m||m.querySelector('.mn-bron'))return;var hasL=false;try{hasL=JSON.parse(localStorage.getItem('nvBookings')||'[]').length>0}catch(_){}var g=get();if(!(g&&g.token)&&!hasL)return;
+ var a=document.createElement('a');a.className='mn-bron';a.href=(window.NV_ROOT||'')+'bron.html';a.textContent=(document.documentElement.lang||'ru').slice(0,2)==='en'?'My bookings':(document.documentElement.lang||'').slice(0,2)==='uz'?'Bronlarim':'Мои брони';
+ var ref=[].slice.call(m.querySelectorAll('a')).filter(function(x){return /booking\.html$/.test(x.getAttribute('href')||'')})[0];if(ref&&ref.nextSibling)m.insertBefore(a,ref.nextSibling);else m.insertBefore(a,m.firstChild)})();
 var reg=document.getElementById('nvReg'),prof=document.getElementById('nvProfile');if(!reg)return;
 var p=get();window.NV_GUEST=p;dispatchEvent(new Event('nv:guest'));
 function esc2(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
