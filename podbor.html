@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Подборка — Nova Home</title>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope.woff2" crossorigin>
+<style>
+@font-face{font-family:Manrope;font-weight:400 800;font-display:swap;src:url(assets/fonts/manrope.woff2) format("woff2")}
+*{box-sizing:border-box}body{margin:0;font:500 16px/1.5 Manrope,Arial,sans-serif;color:#0b0b0c;background:#fff;-webkit-font-smoothing:antialiased}
+.w{max-width:520px;margin:0 auto;padding:28px 20px 40px}
+.lg{font:800 18px/1 Manrope;letter-spacing:.02em}.lg span{font-weight:500;color:#9E8465}
+h1{font:700 32px/1.1 Manrope;letter-spacing:-.03em;margin:28px 0 8px}
+.sub{color:#777;margin:0 0 24px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border:0;border-radius:20px;background:#0b0b0c;color:#fff;font:700 20px Manrope;cursor:pointer}
+.go:active{transform:scale(.98)}
+.st{margin:18px 0 0;padding:16px 18px;border-radius:16px;background:#f3f3f3;font-weight:600;display:none}
+.st.on{display:block}.st.ok{background:#e9f6ee;color:#1E6B3E}.st.err{background:#fbecea;color:#9b2c22}
+.out{margin:16px 0 0;display:none}.out.on{display:block}
+textarea{width:100%;min-height:200px;border:1px solid #d9d9d9;border-radius:16px;padding:14px;font:500 16px/1.5 Manrope;resize:vertical}
+.row{display:flex;gap:10px;margin-top:10px}.row a,.row button{flex:1;min-height:52px;border-radius:14px;border:1px solid #d9d9d9;background:#fff;font:700 15px Manrope;color:#0b0b0c;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.row .dark{background:#0b0b0c;color:#fff;border-color:#0b0b0c}
+details{margin-top:26px;border-top:1px solid #eee;padding-top:16px}summary{font-weight:700;cursor:pointer}
+details p{color:#666;font-size:14.5px}
+input{width:100%;min-height:52px;border:1px solid #d9d9d9;border-radius:14px;padding:0 14px;font:600 16px Manrope;margin-top:8px}
+.how{margin-top:28px;padding:18px;border-radius:18px;border:1px solid #eee}
+.how ol{margin:8px 0 0;padding-left:20px}.how li{margin:6px 0}
+</style>
+</head>
+<body><div class="w">
+<div class="lg">NOVA <span>HOME</span></div>
+<h1>Подборка для гостя</h1>
+<p class="sub">Запасной способ, если бот в Telegram не отвечает.<br>В Realtycalendar нажмите «Отправить» → «Скопировать», потом кнопку ниже.</p>
+<button class="go" id="go" type="button">📋 Вставить из Realty</button>
+<div class="st" id="st"></div>
+<div class="out" id="out">
+  <textarea id="txt" spellcheck="false"></textarea>
+  <div class="row"><button class="dark" id="cp" type="button">Скопировать текст</button><a id="open" target="_blank" rel="noopener">Открыть подборку</a></div>
+</div>
+<details><summary>Не получается вставить?</summary><p>Вставьте ссылку из Realty вручную (вида saferents.ru/k/…) и нажмите «Готово».</p><input id="man" placeholder="https://saferents.ru/k/…" inputmode="url" autocomplete="off"><div class="row"><button class="dark" id="manGo" type="button">Готово</button></div></details>
+<div class="how"><b>Как отправить гостю</b><ol><li>Realtycalendar → Шахматка → отметьте квартиры → «Отправить».</li><li>Нажмите «Скопировать».</li><li>Здесь нажмите «Вставить из Realty» — текст скопируется сам.</li><li>Вставьте текст гостю в Direct, WhatsApp или Telegram.</li></ol></div>
+</div>
+<script>
+(function(){
+var API='https://novahome-booking.timurzakirov200528.workers.dev',RC='https://realtycalendar.ru/external/v1/baskets/',SITE='https://novahome.uz/p?k=';
+var DEF='Здравствуйте! На {даты} ({ночи}, {гости}) подобрали для вас варианты: {количество}.\nФото, цена за сутки и итог за всё проживание — по ссылке:\n{ссылка}\n\nКакая квартира понравится — напишите, сразу закрепим за вами 🤍';
+var tpl=DEF;fetch(API+'/public/settings',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){if(s&&s.podborText)tpl=s.podborText}).catch(function(){});
+var $=function(id){return document.getElementById(id)};
+function pl(n,a,b,c){var m=n%10,h=n%100;return (m===1&&h!==11)?a:(m>=2&&m<=4&&(h<10||h>=20))?b:c}
+function dm(s){var p=(s||'').split('-');return p.length===3?p[2]+'.'+p[1]:''}
+function st(t,c){var e=$('st');e.textContent=t;e.className='st on '+(c||'')}
+function code(t){var m=/saferents\.ru\/k\/([A-Za-z0-9]+)/.exec(t||'')||/novahome\.uz\/p(?:\.html)?\?k=([A-Za-z0-9]+)/.exec(t||'')||/^\s*([A-Za-z0-9]{6,16})\s*$/.exec(t||'');return m?m[1]:''}
+function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);var x=$('txt');x.focus();x.select();try{document.execCommand('copy')}catch(e){}return Promise.resolve()}
+function build(k){st('Загружаем подборку…');
+ fetch(RC+k+'/info').then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
+  var A=d.apartments||[];if(!A.length)throw 404;var n=A.filter(function(a){return a.availability==='available'}).length;
+  var b=d.dates||{},nights=Math.max(0,Math.round((new Date(b.end_date)-new Date(b.begin_date))/864e5)),g=+d.guests_count||1;
+  var t=tpl.replace(/\{даты\}/g,dm(b.begin_date)+' – '+dm(b.end_date)).replace(/\{ночи\}/g,nights+' '+pl(nights,'ночь','ночи','ночей')).replace(/\{гости\}/g,g+' '+pl(g,'гость','гостя','гостей')).replace(/\{количество\}/g,n).replace(/\{ссылка\}/g,SITE+k);
+  $('txt').value=t;$('out').className='out on';$('open').href=SITE+k;
+  copy(t).then(function(){st('Готово! Текст скопирован — вставьте гостю.','ok')},function(){st('Текст готов — нажмите «Скопировать текст».','ok')});
+ }).catch(function(){st('Не нашёл подборку. Отправьте ссылку из Realty ещё раз.','err')})}
+$('go').onclick=function(){if(!navigator.clipboard||!navigator.clipboard.readText){st('Телефон не даёт прочитать буфер. Вставьте ссылку ниже вручную.','err');document.querySelector('details').open=true;return}
+ navigator.clipboard.readText().then(function(t){var k=code(t);if(!k){st('В буфере нет ссылки из Realty. Нажмите в Realty «Скопировать» и попробуйте снова.','err');return}build(k)},function(){st('Разрешите вставку или вставьте ссылку ниже вручную.','err');document.querySelector('details').open=true})};
+$('manGo').onclick=function(){var k=code($('man').value);if(!k){st('Это не ссылка из Realty.','err');return}build(k)};
+$('cp').onclick=function(){copy($('txt').value).then(function(){st('Скопировано.','ok')})};
+})();
+</script>
+</body></html>

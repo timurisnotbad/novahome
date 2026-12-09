@@ -5,8 +5,8 @@ var API=(window.NV_BOOK_API||'').replace(/\/$/,'');if(!API)return;
 var IMG=function(k){if(!k)return '';var lm=String(k).match(/claudeusercontent\.com\/.*\/serve\/[^\/]+\/(assets\/[^?#]+)/);if(lm)return (window.NV_ROOT||'')+lm[1];if(/^assets\//.test(k))return (window.NV_ROOT||'')+k;return /^https?:/.test(k)?k:API+'/img/'+k};
 /* image picker: cards get ~1200px (m) or full on retina, 480px thumb only on slow/save-data */
 var NV_C=navigator.connection||{},NV_SLOW=!!(NV_C.saveData||/(^|-)2g|3g/.test(NV_C.effectiveType||'')),NV_DPR=window.devicePixelRatio||1;
-var CARD=function(p){if(!p)return '';if(NV_SLOW)return IMG(p.t||p.m||p.k);if(p.m)return IMG(p.m);return IMG((NV_DPR<1.5&&p.t&&innerWidth<900)?p.t:p.k)};
-var SRCSET=function(p){if(!p||!p.m)return '';return ' srcset="'+esc(IMG(p.m))+' 1200w, '+esc(IMG(p.k))+' '+(Math.max(p.w||0,p.h||0)||2400)+'w" sizes="(max-width:760px) 100vw, 60vw"'};
+var CARD=function(p){if(!p)return '';/* cards are ~340-420px wide: 640px thumb covers phones (any DPR) and 1x desktops; medium only for retina desktops */if(NV_SLOW||innerWidth<900||NV_DPR<1.5)return IMG(p.t||p.m||p.k);return IMG(p.m||p.k)};
+var SRCSET=function(p){if(!p||!p.m)return '';return ' srcset="'+(p.t?esc(IMG(p.t))+' 640w, ':'')+esc(IMG(p.m))+' 1200w, '+esc(IMG(p.k))+' '+(Math.max(p.w||0,p.h||0)||2400)+'w" sizes="(max-width:760px) 100vw, 60vw"'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function load(){var c=null;try{c=JSON.parse(sessionStorage.getItem('nvCms')||'null')}catch(e){}
   if(c&&Date.now()-c.t<60000)return Promise.resolve(c.d);

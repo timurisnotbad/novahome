@@ -2,6 +2,8 @@ User-agent: *
 Disallow: /admin.html
 Disallow: /apartment.html
 Disallow: /bron.html
+Disallow: /podbor.html
+Disallow: /p.html
 Allow: /
 Disallow: /api/
 

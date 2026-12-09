@@ -42,7 +42,7 @@ function seedFromSite(){return fetch('booking.html').then(function(r){return r.t
 /* ---------- tabs ---------- */
 $('#tabs').onclick=function(e){var b=e.target.closest('button[data-t]');if(!b)return;S.tab=b.dataset.t;S.edit=null;S.blogEdit=null;S.promoEdit=null;render()};
 function render(){$$('#tabs button[data-t]').forEach(function(b){var on=b.dataset.t===S.tab;b.classList.toggle('on',on);var i=b.querySelector('i');if(i)i.className=i.className.replace(/ph-(bold|fill) /,'ph-'+(on?'fill':'bold')+' ')});if(!S.loaded){load();return}var v=$('#view');
-  ({today:rToday,listings:rListings,bookings:rBookings,guests:rGuests,blog:rBlog,promos:rPromos,stats:rStats,log:rLog})[S.tab](v);drawMtabs();window.scrollTo(0,0)}
+  ({today:rToday,listings:rListings,bookings:rBookings,guests:rGuests,blog:rBlog,promos:rPromos,stats:rStats,log:rLog,podbor:rPodbor})[S.tab](v);drawMtabs();window.scrollTo(0,0)}
 function apts(){return Object.values((S.draft&&S.draft.apts)||{}).sort(function(a,b){return (a.order||0)-(b.order||0)||a.id.localeCompare(b.id)})}
 function aptState(a){var p=S.pub.apts&&S.pub.apts[a.id];if(a.hidden)return ['off','Скрыто'];if(!p)return ['draft','Черновик'];if(JSON.stringify(p)!==JSON.stringify(a))return ['draft','Изменено'];return ['ok','Опубликовано']}
 
@@ -112,7 +112,7 @@ $('#upGo').onclick=function(){var b=this;if(!UP.files.length||b.disabled)return;
     var it=UP.files[i];var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     if(it.done===100){next(i+1);return}
     lbl(i+1);it.err='';it.done=8;drawUp();
-    /* 3 sizes: master 2400px q.84 (gallery/lightbox, retina), medium 1200px q.82 (cards, phones), thumb 640px q.78 (slow networks, admin) */normalize(it).then(function(src){return Promise.all([compress(src,2400,.84),compress(src,1200,.82),compress(src,640,.78)])}).then(function(r){it.size=Math.round(r[0].blob.size/1024)+' КБ';it.done=20;drawUp();return putImg(prefix+'/'+id+'.webp',r[0].blob).then(function(){it.done=55;drawUp();return putImg(prefix+'/'+id+'_m.webp',r[1].blob)}).then(function(){it.done=80;drawUp();return putImg(prefix+'/'+id+'_t.webp',r[2].blob)}).then(function(){it.done=100;drawUp();out.push({k:prefix+'/'+id+'.webp',m:prefix+'/'+id+'_m.webp',t:prefix+'/'+id+'_t.webp',w:r[0].w,h:r[0].h})})}).catch(function(e){lastErr=e&&e.message||'ошибка';it.err=lastErr;drawUp()}).then(function(){next(i+1)})})(0)};
+    /* 3 sizes: master 2400px q.84 (gallery/lightbox, retina), medium 1200px q.78 (gallery on phones), thumb 720px q.74 (cards, slow networks, admin) */normalize(it).then(function(src){return Promise.all([compress(src,2400,.82),compress(src,1200,.78),compress(src,720,.74)])}).then(function(r){it.size=Math.round(r[0].blob.size/1024)+' КБ';it.done=20;drawUp();return putImg(prefix+'/'+id+'.webp',r[0].blob).then(function(){it.done=55;drawUp();return putImg(prefix+'/'+id+'_m.webp',r[1].blob)}).then(function(){it.done=80;drawUp();return putImg(prefix+'/'+id+'_t.webp',r[2].blob)}).then(function(){it.done=100;drawUp();out.push({k:prefix+'/'+id+'.webp',m:prefix+'/'+id+'_m.webp',t:prefix+'/'+id+'_t.webp',w:r[0].w,h:r[0].h})})}).catch(function(e){lastErr=e&&e.message||'ошибка';it.err=lastErr;drawUp()}).then(function(){next(i+1)})})(0)};
 
 /* ---------- bookings ---------- */
 function getBookings(force){if(S.bookings&&!force)return Promise.resolve(S.bookings);return api('/admin/bookings').then(function(d){S.bookings=d.bookings;return S.bookings})}
@@ -166,7 +166,7 @@ function openNewBooking(){var c=openSheet('<div class="sh-h"><h2>Новая бр
 /* ---------- guests ---------- */
 /* ---------- log ---------- */
 /* ---------- mobile tabs ---------- */
-var MT=[['today','ph-squares-four','Обзор'],['bookings','ph-calendar-check','Брони'],['listings','ph-buildings','Объекты'],['guests','ph-users','Гости']],MORE=[['stats','ph-chart-line-up','Статистика'],['promos','ph-tag','Акции'],['blog','ph-article','Блог'],['log','ph-list-bullets','Журнал']];
+var MT=[['today','ph-squares-four','Обзор'],['bookings','ph-calendar-check','Брони'],['listings','ph-buildings','Объекты'],['guests','ph-users','Гости']],MORE=[['stats','ph-chart-line-up','Статистика'],['promos','ph-tag','Акции'],['blog','ph-article','Блог'],['log','ph-list-bullets','Журнал'],['podbor','ph-paper-plane-tilt','Подборка']];
 function drawMtabs(){var m=$('#mtabs');if(!m)return;var inMore=MORE.some(function(x){return x[0]===S.tab});m.innerHTML=MT.map(function(t){return '<button data-t="'+t[0]+'" class="'+(S.tab===t[0]?'on':'')+'"><i class="ph-'+(S.tab===t[0]?'fill':'bold')+' '+t[1]+'"></i>'+t[2]+'</button>'}).join('')+'<button class="more '+(inMore?'on':'')+'" id="mMore"><i class="ph-bold ph-dots-three-circle"></i>Ещё</button>';
   $$('#mtabs button[data-t]').forEach(function(b){b.onclick=function(){S.tab=b.dataset.t;S.edit=null;S.blogEdit=null;S.promoEdit=null;render()}});
   $('#mMore').onclick=function(e){e.stopPropagation();var old=$('#mtabs .menu');if(old){old.remove();return}var mn=document.createElement('div');mn.className='menu';mn.innerHTML=MORE.map(function(t){return '<button data-t="'+t[0]+'"><i class="ph-bold '+t[1]+'"></i>'+t[2]+'</button>'}).join('');this.appendChild(mn);$$('button',mn).forEach(function(b){b.onclick=function(ev){ev.stopPropagation();S.tab=b.dataset.t;S.edit=null;render()}});document.addEventListener('click',function hd(){mn.remove();document.removeEventListener('click',hd)})}}
@@ -376,4 +376,22 @@ function rStats(v){v.innerHTML='<div class="empty">Считаем…</div>';Prom
 
 /* ---------- start ---------- */
 if(TOKEN)boot();else showLogin();
+/* v6 · Подборка для гостя: текст для бота и запасной страницы */
+function rPodbor(v){v.innerHTML='<div class="empty">Загружаем…</div>';
+ api('/admin/settings').then(function(d){
+  var ex={'{даты}':'21.12 – 25.12','{ночи}':'4 ночи','{гости}':'2 гостя','{количество}':'5','{ссылка}':'https://novahome.uz/p?k=tmsXcSPFs6'};
+  var prev=function(t){Object.keys(ex).forEach(function(k){t=t.split(k).join(ex[k])});return esc(t).replace(/\n/g,'<br>')};
+  v.innerHTML=pH('Подборка для гостя','Сотрудник пересылает ссылку saferents из Realtycalendar боту @novahome_bookings_bot — бот отвечает этим текстом со ссылкой на подборку.','')+
+  '<div class="g2b"><div class="card"><h3>Текст для гостя</h3><p class="muted" style="margin:6px 0 10px">Подставляется само: {даты}, {ночи}, {гости}, {количество}, {ссылка}. Не длиннее 256 знаков — тогда в боте будет кнопка «Скопировать текст».</p>'+
+  '<textarea id="pbT" style="width:100%;min-height:190px">'+esc(d.podborText)+'</textarea><div class="muted" id="pbLen" style="margin:6px 0 0;font-size:13px"></div>'+
+  '<h3 style="margin-top:18px">Подпись на странице подборки</h3><p class="muted" style="margin:6px 0 10px">Короткий текст под заголовком у гостя (русская версия). Пусто — стандартный.</p><textarea id="pbN" style="width:100%;min-height:80px">'+esc(d.podborNote)+'</textarea>'+
+  '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn dark" id="pbSave"><i class="ph-bold ph-check"></i>Сохранить</button><button class="btn ghost" id="pbDef">Вернуть стандартный текст</button></div><div class="muted" id="pbSt" style="margin-top:8px"></div></div>'+
+  '<div class="card"><h3>Так увидит гость</h3><div id="pbPrev" style="margin-top:10px;background:#f3f3f3;border-radius:14px;padding:14px 16px;line-height:1.55;font-size:15px"></div>'+
+  '<h3 style="margin-top:20px">Ссылки</h3><p style="line-height:1.9;margin:8px 0 0"><a href="podbor.html" target="_blank" rel="noopener" style="text-decoration:underline">Запасная страница «Вставить из Realty»</a><br><a href="p.html?k=tmsXcSPFs6" target="_blank" rel="noopener" style="text-decoration:underline">Пример подборки для гостя</a><br><a href="docs/podborka-instrukciya.pdf" target="_blank" rel="noopener" style="text-decoration:underline">Инструкция для персонала (PDF, RU + UZ)</a></p>'+
+  '<p class="muted" style="margin:14px 0 0;font-size:13px;line-height:1.55">Цены в подборке — только из Realtycalendar. Своя цена или скидка — карандашом у квартиры в корзине Realty перед «Отправить». Изменили цену — отправьте новую подборку.</p></div></div>';
+  var t=$('#pbT'),n=$('#pbN');var up=function(){$('#pbPrev').innerHTML=prev(t.value);var L=t.value.replace('{ссылка}',ex['{ссылка}']).replace('{даты}',ex['{даты}']).replace('{ночи}',ex['{ночи}']).replace('{гости}',ex['{гости}']).replace('{количество}','5').length;$('#pbLen').textContent='Примерно '+L+' знаков'+(L>256?' — кнопки «Скопировать» не будет, текст копируется нажатием':'')};
+  t.oninput=up;up();
+  $('#pbDef').onclick=function(){t.value=d.podborDefault;up()};
+  $('#pbSave').onclick=function(){$('#pbSt').textContent='Сохраняем…';api('/admin/settings',{method:'PUT',json:{podborText:t.value,podborNote:n.value}}).then(function(){$('#pbSt').textContent='Сохранено — бот уже пишет новым текстом'}).catch(function(e){$('#pbSt').textContent='Ошибка: '+e.message})};
+ }).catch(function(e){errCard(v,e,function(){rPodbor(v)})})}
 })();
