@@ -115,7 +115,12 @@ $('#upGo').onclick=function(){var b=this;if(!UP.files.length||b.disabled)return;
     /* 3 sizes: master 2400px q.84 (gallery/lightbox, retina), medium 1200px q.78 (gallery on phones), thumb 720px q.74 (cards, slow networks, admin) */normalize(it).then(function(src){return Promise.all([compress(src,2400,.82),compress(src,1200,.78),compress(src,720,.74)])}).then(function(r){it.size=Math.round(r[0].blob.size/1024)+' КБ';it.done=20;drawUp();return putImg(prefix+'/'+id+'.webp',r[0].blob).then(function(){it.done=55;drawUp();return putImg(prefix+'/'+id+'_m.webp',r[1].blob)}).then(function(){it.done=80;drawUp();return putImg(prefix+'/'+id+'_t.webp',r[2].blob)}).then(function(){it.done=100;drawUp();out.push({k:prefix+'/'+id+'.webp',m:prefix+'/'+id+'_m.webp',t:prefix+'/'+id+'_t.webp',w:r[0].w,h:r[0].h})})}).catch(function(e){lastErr=e&&e.message||'ошибка';it.err=lastErr;drawUp()}).then(function(){next(i+1)})})(0)};
 
 /* ---------- bookings ---------- */
-function getBookings(force){if(S.bookings&&!force)return Promise.resolve(S.bookings);return api('/admin/bookings').then(function(d){S.bookings=d.bookings;return S.bookings})}
+function nph(p){p=String(p||'').trim();if(!p)return p;var d=p.replace(/\D/g,'');if(!d)return p;
+  if(p.charAt(0)!=='+'){if(d.length===9)d='998'+d;else if(d.length===11&&d.charAt(0)==='8')d='7'+d.slice(1);else if(d.indexOf('00')===0)d=d.slice(2)}
+  if(d.indexOf('998')===0&&d.length===12)return '+998 '+d.slice(3,5)+' '+d.slice(5,8)+' '+d.slice(8,10)+' '+d.slice(10);
+  if(d.charAt(0)==='7'&&d.length===11)return '+7 '+d.slice(1,4)+' '+d.slice(4,7)+' '+d.slice(7,9)+' '+d.slice(9);
+  return '+'+d}
+function getBookings(force){if(S.bookings&&!force)return Promise.resolve(S.bookings);return api('/admin/bookings').then(function(d){S.bookings=(d.bookings||[]).map(function(b){if(b&&b.phone)b.phone=nph(b.phone);return b});return S.bookings})}
 var bkFilter='up',bkQ='';
 var SRC={site:'Сайт',manual:'Вручную',telegram:'Telegram / WhatsApp',call:'Звонок',instagram:'Instagram',repeat:'Повторный гость',partner:'Партнёр'};
 var PM={cash:'Наличные',card:'Карта',transfer:'Перевод',online:'Онлайн (Octo)'};
@@ -301,7 +306,7 @@ function rBookings(v){v.innerHTML='<div class="empty">Загружаем…</div
 
 /* ---------- guests ---------- */
 var gQ='',gF='all',GUESTS=null;
-function rGuests(v){v.innerHTML='<div class="empty">Загружаем…</div>';api('/admin/guests').then(function(d){var G=d.guests;GUESTS=G;var q=gQ.toLowerCase();
+function rGuests(v){v.innerHTML='<div class="empty">Загружаем…</div>';api('/admin/guests').then(function(d){var G=(d.guests||[]).map(function(g){if(g&&g.phone)g.phone=nph(g.phone);return g});GUESTS=G;var q=gQ.toLowerCase();
   var L=G.filter(function(g){if(gF==='repeat'&&g.bookings<2)return false;if(gF==='profile'&&!g.profile)return false;if(gF==='tg'&&!g.tg)return false;return !q||(g.name+' '+g.phone+' '+(g.email||'')).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return (b.last||'').localeCompare(a.last||'')});
   var tot=G.reduce(function(a,g){return a+g.spent},0),rep=G.filter(function(g){return g.bookings>1}).length,bk=G.reduce(function(a,g){return a+g.bookings},0);
   v.innerHTML=pH('Гости','База гостей из всех броней','<button class="btn soft" id="gCsv"><i class="ph-bold ph-download-simple"></i>Excel (CSV)</button>')+

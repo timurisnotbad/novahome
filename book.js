@@ -85,8 +85,9 @@ function openForm(apt,price,ci,co,guests,title){
   var arrI=f.querySelector('[name=arrival]'),arrH=f.querySelector('#arrHint');function arrChk(){var h=parseInt(arrI.value,10);arrH.hidden=!(h>=5&&h<14)}arrI.addEventListener('change',arrChk);
   f.addEventListener('submit',function(ev){ev.preventDefault();err.hidden=true;
     var fd=new FormData(f),d={title:title,apt:apt,checkin:ci,checkout:co,guests:guests,total:'$'+tot,gtoken:(window.NV_GUEST&&window.NV_GUEST.token)||'',lang:document.documentElement.lang||'ru',name:fd.get('name'),phone:fd.get('phone'),messenger:fd.get('messenger'),email:fd.get('email'),arrival:(fd.get('arrival')||'14:00').trim()||'14:00',comment:(fd.get('comment')||'')+(OFR?(fd.get('comment')?'\n':'')+'Цена из подборки '+OFR.code+': $'+OFR.total+' ($'+OFR.day+'/сутки)':''),website:fd.get('website'),agree:!!fd.get('agree')};
-    var bad=!d.name||d.name.trim().length<2?'name':!/^\+?[\d\s()-]{7,20}$/.test(d.phone||'')?'phone':d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)?'email':!d.agree?'agree':'';
-    if(bad){var el=f.elements[bad];el.focus();err.textContent={name:NV_T('Укажите имя'),phone:NV_T('Проверьте номер телефона'),email:NV_T('Проверьте email'),agree:NV_T('Подтвердите согласие с офертой')}[bad];err.hidden=false;return}
+    if(window.NV_PHONE&&d.phone)d.phone=NV_PHONE.normalize(d.phone);
+    var bad=!d.name||d.name.trim().length<2?'name':!(window.NV_PHONE?NV_PHONE.valid(d.phone||''):/^\+?[\d\s()-]{7,20}$/.test(d.phone||''))?'phone':d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)?'email':!d.agree?'agree':'';
+    if(bad){var el=f.elements[bad];el.focus();err.textContent={name:NV_T('Укажите имя'),phone:NV_T('Введите номер полностью, с кодом страны'),email:NV_T('Проверьте email'),agree:NV_T('Подтвердите согласие с офертой')}[bad];err.hidden=false;return}
     try{localStorage.setItem('nvGuestContact',JSON.stringify({name:d.name,phone:d.phone,email:d.email}))}catch(e){}
     go.disabled=true;go.classList.add('busy');go.querySelector('span').textContent=NV_T('Отправляем…');
     if(!API){busyFor(apt).then(function(list){var m={};list.forEach(function(x){m[x]=1});window.NV_BUSY=m;var t=new Date(ci);for(;t<new Date(co);t.setDate(t.getDate()+1)){if(m[t.toISOString().slice(0,10)]){var er=new Error('taken');er.code='dates_taken';throw er}}

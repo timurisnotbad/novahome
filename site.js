@@ -212,7 +212,7 @@ reg.querySelector('.x').addEventListener('click',function(){reg.classList.remove
 reg.querySelector('.go').addEventListener('click',function(){
 var go=reg.querySelector('.go'),LBL=go.textContent;
 if(go.disabled)return;
-var name=document.getElementById('nvRegName').value.trim().replace(/[<>"'\\]/g,'').slice(0,80),email=document.getElementById('nvRegEmail').value.trim().slice(0,120),phoneEl=document.getElementById('nvRegPhone'),phone=phoneEl?phoneEl.value.trim().slice(0,30):'';
+var name=document.getElementById('nvRegName').value.trim().replace(/[<>"'\\]/g,'').slice(0,80),email=document.getElementById('nvRegEmail').value.trim().slice(0,120),phoneEl=document.getElementById('nvRegPhone'),phone=phoneEl?(window.NV_PHONE?NV_PHONE.normalize(phoneEl.value):phoneEl.value).trim().slice(0,30):'';
 function msg(t,ms){go.textContent=t;setTimeout(function(){go.textContent=LBL;go.disabled=false},ms||2200)}
 if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg('Заполните имя и email',1800);return}
 go.disabled=true;go.textContent='Сохраняем…';
@@ -255,3 +255,5 @@ fs.forEach(function(f){var s=document.createElement('script');s.src=R+f+v;s.asyn
 if(sv!=='ru'){ld();return}
 document.addEventListener('click',function(e){if(st===2)return;var b=e.target&&e.target.closest&&e.target.closest('.langsw button,.langdd-panel button');if(!b||b.getAttribute('data-lang')==='ru')return;e.preventDefault();e.stopImmediatePropagation();ld(function(){b.click()})},true);
 })();
+
+(function(){if(window.NV_PHONE||document.getElementById('nvPhoneJs'))return;var sc=document.createElement('script');sc.id='nvPhoneJs';sc.src=(window.NV_ROOT||'')+'phone.js?v=v66';sc.defer=true;document.head.appendChild(sc)})();
