@@ -257,3 +257,20 @@ document.addEventListener('click',function(e){if(st===2)return;var b=e.target&&e
 })();
 
 (function(){if(window.NV_PHONE||document.getElementById('nvPhoneJs'))return;var sc=document.createElement('script');sc.id='nvPhoneJs';sc.src=(window.NV_ROOT||'')+'phone.js?v=v66';sc.defer=true;document.head.appendChild(sc)})();
+/* v6.9 — referral / traffic source tracking: ?ref=ig-bio, utm_*, or the referrer */
+(function(){try{
+ var q=new URLSearchParams(location.search),clean=function(x){return String(x||'').toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,32)};
+ var r=clean(q.get('ref'));if(!r&&q.get('utm_source'))r=clean(q.get('utm_source')+(q.get('utm_medium')?'-'+q.get('utm_medium'):''));
+ if(!r&&/\/p(\.html)?$/.test(location.pathname))r='podborka';
+ var first=!sessionStorage.getItem('nvSess');
+ if(!r&&first){var h='';try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}
+  if(h&&h!==location.hostname){r=/google\./.test(h)?'google':/yandex\.|ya\.ru/.test(h)?'yandex':/instagram\./.test(h)?'instagram':/(^|\.)t\.me$|telegram/.test(h)?'telegram':/facebook\.|fb\./.test(h)?'facebook':/bing\./.test(h)?'bing':/tripadvisor\./.test(h)?'tripadvisor':/booking\.com/.test(h)?'booking':/chatgpt|openai|perplexity|claude\.ai|gemini/.test(h)?'ai':clean(h.replace(/^www\./,''))}
+  else if(!h)r='direct'}
+ var now=Date.now(),D30=30*864e5;
+ if(r){var cur=null;try{cur=JSON.parse(localStorage.getItem('nvRef')||'null')}catch(e){}
+  if(r!=='direct'||!cur||now-cur.t>D30)localStorage.setItem('nvRef',JSON.stringify({r:r,t:now}));
+  if(!localStorage.getItem('nvRef1'))localStorage.setItem('nvRef1',JSON.stringify({r:r,t:now}))}
+ if(first||q.get('ref')){sessionStorage.setItem('nvSess','1');if(r){var api=(window.NV_BOOK_API||'').replace(/\/$/,'');if(api){var pl=JSON.stringify({p:'_ref',r:r});if(navigator.sendBeacon)navigator.sendBeacon(api+'/hit',new Blob([pl],{type:'application/json'}));else fetch(api+'/hit',{method:'POST',body:pl,keepalive:true})}}}
+ if(q.get('ref')&&history.replaceState){q.delete('ref');var s=q.toString();history.replaceState(history.state,'',location.pathname+(s?'?'+s:'')+location.hash)}
+}catch(e){}
+window.NV_REF=function(){var o={};try{var a=JSON.parse(localStorage.getItem('nvRef')||'null'),b=JSON.parse(localStorage.getItem('nvRef1')||'null');if(a&&Date.now()-a.t<30*864e5)o.ref=a.r;if(b)o.ref1=b.r}catch(e){}return o}})();
