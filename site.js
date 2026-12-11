@@ -102,7 +102,7 @@ var hero=document.querySelector('.hero-photo img.media');var ready=[];if(hero&&!
 Promise.all(ready).then(fin);setTimeout(fin,1200)}
 /* hero video: desktop only, after load, fades back to photo at end */
 var hv=document.getElementById('heroVid'),hi=document.querySelector('.hero-bg img.media');
-if(hv&&!reduce&&matchMedia('(min-width:981px)').matches&&!(navigator.connection&&(navigator.connection.saveData||/2g|3g/.test(navigator.connection.effectiveType||'')))){var startV=function(){hv.src=(window.NV_ROOT||'')+'assets/hero-city.mp4';hv.load();hv.addEventListener('canplay',function(){hv.play().then(function(){hv.classList.add('on')}).catch(function(){})},{once:true});hv.loop=true;};setTimeout(startV,on?2600:400)}
+if(hv&&!reduce&&matchMedia('(min-width:981px)').matches&&!(navigator.connection&&(navigator.connection.saveData||/2g|3g/.test(navigator.connection.effectiveType||'')))){var startV=function(){hv.src=(window.NV_ROOT||'')+'assets/hero-city.mp4?v=2';hv.load();hv.addEventListener('canplay',function(){hv.play().then(function(){hv.classList.add('on')}).catch(function(){})},{once:true});hv.loop=true;};setTimeout(startV,on?2600:400)}
 var hp=document.querySelector('.hero-bg');if(hp&&!reduce&&matchMedia('(pointer:fine)').matches){addEventListener('scroll',function(){var y=Math.min(scrollY,600);hp.style.transform='translateY('+(y*.18)+'px) scale('+(1+y/6000)+')'},{passive:true})}}
 })();
 /* apartment page: calendar + calc + share */
