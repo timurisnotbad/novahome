@@ -58,6 +58,7 @@ function pageImg(apt){var c=document.querySelector('[data-apt="'+apt+'"] .im,.ca
 /* ---------- form sheet ---------- */
 var sheet;
 function openForm(apt,price,ci,co,guests,title){
+  try{if(typeof gtag==='function')gtag('event','booking_form_open',{apt:apt,value:total(price,nights(ci,co)),currency:'USD'})}catch(e){}
   var n=nights(ci,co),OFR=offerFor(ci,co),tot=OFR?OFR.total:total(price,n);
   loadOK(function(){});try{var pi=new Image();pi.src=(window.NV_ROOT||'')+(matchMedia('(max-width:760px)').matches?'assets/nest-one-poster-s.webp':'assets/nest-one-poster.webp')}catch(_){}
   if(!sheet){sheet=document.createElement('div');sheet.className='bk-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','bkT');document.body.appendChild(sheet);

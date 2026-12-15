@@ -49,7 +49,7 @@ function open(pre){build();if(pre&&pre.from){s=new Date(pre.from+'T00:00:00');e=
   if(!s){var q=new URLSearchParams(location.search);if(q.get('checkin')){s=new Date(q.get('checkin')+'T00:00:00');e=q.get('checkout')?new Date(q.get('checkout')+'T00:00:00'):null;g=+q.get('guests')||g;view=new Date(s.getFullYear(),s.getMonth(),1);mode=e?'in':'out'}}
   paint();el.classList.add('on');document.body.classList.add('qb-open');document.dispatchEvent(new CustomEvent('nv:qbopen'))}
 function close(){if(!el)return;el.classList.remove('on');document.body.classList.remove('qb-open')}
-function go(){if(!(s&&e))return;var a=iso(s),b=iso(e);
+function go(){if(!(s&&e))return;var a=iso(s),b=iso(e);try{window.NV_GOAL&&NV_GOAL('search_dates',{checkin:a,checkout:b})}catch(_){}
   var sb=document.getElementById('nvSearch'),grid=document.getElementById('catGrid');
   if(sb&&grid){syncBars();close();sb.requestSubmit?sb.requestSubmit():sb.dispatchEvent(new Event('submit'));return}
   if(window.NV_CAL&&document.getElementById('pc')){window.NV_CAL.set(a,b,g);close();var bb=document.getElementById('bookBtn');if(bb)bb.click();return}
