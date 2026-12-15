@@ -274,3 +274,31 @@ document.addEventListener('click',function(e){if(st===2)return;var b=e.target&&e
  if(q.get('ref')&&history.replaceState){q.delete('ref');var s=q.toString();history.replaceState(history.state,'',location.pathname+(s?'?'+s:'')+location.hash)}
 }catch(e){}
 window.NV_REF=function(){var o={};try{var a=JSON.parse(localStorage.getItem('nvRef')||'null'),b=JSON.parse(localStorage.getItem('nvRef1')||'null');if(a&&Date.now()-a.t<180*864e5)o.ref=a.r;if(b)o.ref1=b.r}catch(e){}return o}})();
+/* v7.1 — analytics: Yandex Metrika + Meta Pixel + one set of goals for GA4 / Metrika / Pixel.
+   Fill the two IDs below. Empty ID = that system is off. */
+(function(){
+ var YM_ID='',FB_PIXEL='';
+ if(!/(^|\.)novahome\.uz$/.test(location.hostname)||/\/admin(\.html)?$/.test(location.pathname))return;
+ var ym_on=!!YM_ID,fb_on=!!FB_PIXEL;
+ if(ym_on){(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+  ym(+YM_ID,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+  try{var R=window.NV_REF&&NV_REF();if(R&&R.ref)ym(+YM_ID,'params',{source:R.ref,first_source:R.ref1||R.ref})}catch(e){}}
+ if(fb_on){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init',FB_PIXEL);fbq('track','PageView');
+  if(/\/apartment-\d+/.test(location.pathname))fbq('track','ViewContent',{content_ids:[(location.pathname.match(/apartment-(\d+)/)||[])[1]],content_type:'hotel'})}
+ // Meta standard events for our goal names
+ var FB={booking_request:'Lead',corporate_request:'Lead',begin_checkout:'InitiateCheckout',sign_up:'CompleteRegistration',contact_telegram:'Contact',contact_whatsapp:'Contact',contact_phone:'Contact',contact_instagram:'Contact'};
+ function mirror(name,p){p=p||{};
+  if(ym_on)try{ym(+YM_ID,'reachGoal',name,p)}catch(e){}
+  if(fb_on)try{var s=FB[name],d={};if(p.value!=null){d.value=+p.value||0;d.currency=p.currency||'USD'}if(p.apt)d.content_ids=[String(p.apt)];
+   if(s)fbq('track',s,d);else fbq('trackCustom',name,d)}catch(e){}}
+ // every gtag('event',…) already on the site also goes to Metrika and Pixel
+ var g0=window.gtag;window.gtag=function(){var a=arguments;try{if(a[0]==='event')mirror(a[1],a[2])}catch(e){}return g0?g0.apply(this,a):(window.dataLayer=window.dataLayer||[]).push(a)};
+ window.NV_GOAL=function(name,p){window.gtag('event',name,p||{})};
+ // contact clicks: Telegram, WhatsApp, phone, Instagram
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'',n='';
+  if(/^tel:/.test(h))n='contact_phone';else if(/(^|\/\/)(t\.me|telegram\.me)\//.test(h))n='contact_telegram';else if(/wa\.me|whatsapp\.com/.test(h))n='contact_whatsapp';else if(/instagram\.com/.test(h))n='contact_instagram';
+  if(n)NV_GOAL(n,{event_label:location.pathname,link:h.slice(0,80)})},true);
+ // podborka opened (guest page p.html)
+ if(/\/p(\.html)?$/.test(location.pathname))NV_GOAL('podborka_open',{event_label:new URLSearchParams(location.search).get('k')||''});
+})();
