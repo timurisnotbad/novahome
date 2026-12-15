@@ -277,7 +277,7 @@ window.NV_REF=function(){var o={};try{var a=JSON.parse(localStorage.getItem('nvR
 /* v7.1 — analytics: Yandex Metrika + Meta Pixel + one set of goals for GA4 / Metrika / Pixel.
    Fill the two IDs below. Empty ID = that system is off. */
 (function(){
- var YM_ID='',FB_PIXEL='';
+ var YM_ID='115116028',FB_PIXEL='';
  if(!/(^|\.)novahome\.uz$/.test(location.hostname)||/\/admin(\.html)?$/.test(location.pathname))return;
  var ym_on=!!YM_ID,fb_on=!!FB_PIXEL;
  if(ym_on){(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
