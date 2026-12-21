@@ -1,3 +1,21 @@
+/* v7.3: nightly prices from the RealtyCalendar chessboard through the Nova CRM (CRM → Подключения → «Цены на сайт»).
+   Switched off in the CRM (or not reachable) → NV_RC.data stays null and the admin-panel prices work as before. */
+(function(){
+var SRC=(window.NV_RC_API||'https://app.novahomedashboard.com').replace(/\/$/,'')+'/api/public/prices?days=190';
+var R=window.NV_RC={data:null,map:{}};
+function code(n){var m=/(\d{1,4})\s*$/.exec(String(n||''));return m?('000'+m[1]).slice(-3):''}
+function add(i,n){var d=new Date(i+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function use(d){if(!d||!d.enabled||!d.apartments)return;R.data=d;R.map={};d.apartments.forEach(function(a){var c=code(a.name);if(c&&!R.map[c])R.map[c]=a})}
+R.night=function(apt,day){var a=R.data&&R.map[apt];if(!a)return null;var i=Math.round((Date.parse(day+'T00:00:00Z')-Date.parse(R.data.from+'T00:00:00Z'))/864e5),c=a.days[i];return c&&c[0]?c[0]:null};
+/* prices of every night [ci, co) or null when one is missing (then the site falls back to its own price) */
+R.sum=function(apt,ci,co){if(!R.data||!R.map[apt]||!ci||!co)return null;var n=Math.round((Date.parse(co)-Date.parse(ci))/864e5);if(!(n>0)||n>190)return null;var L=[];for(var i=0;i<n;i++){var p=R.night(apt,add(ci,i));if(!p)return null;L.push(p)}return L};
+/* «from» price: the lowest free night of the next 30 days (any priced night if all are taken) */
+R.from=function(apt){var a=R.data&&R.map[apt];if(!a)return null;var best=null,any=null;for(var i=0;i<30&&i<a.days.length;i++){var c=a.days[i];if(!c[0])continue;if(any===null||c[0]<any)any=c[0];if(c[1]&&(best===null||c[0]<best))best=c[0]}return best||any};
+var k=null;try{k=JSON.parse(sessionStorage.getItem('nvRc')||'null')}catch(e){}
+if(k&&Date.now()-k.t<300000){use(k.d);R.ready=Promise.resolve(R);return}
+var ctl=window.AbortController?new AbortController():null;if(ctl)setTimeout(function(){ctl.abort()},6000);
+R.ready=fetch(SRC,ctl?{signal:ctl.signal}:{}).then(function(r){return r.ok?r.json():null}).then(function(d){try{sessionStorage.setItem('nvRc',JSON.stringify({t:Date.now(),d:d}))}catch(e){}use(d);document.dispatchEvent(new Event('nv:rc'));return R}).catch(function(){return R});
+})();
 /* NV_CLEAN: clean URLs on the live site — novahome.uz/booking instead of /booking.html */
 (function(){if(!/(^|\.)novahome\.uz$/.test(location.hostname))return;
 function clean(p){return p.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'')}
@@ -147,12 +165,12 @@ document.getElementById('cal').addEventListener('click',function(ev){ev.stopProp
 document.addEventListener('click',function(ev){if(!dr.contains(ev.target))close()});
 addEventListener('keydown',function(ev){if(ev.key==='Escape')close()});
 function calc(){if(!s||!e)return;var n=Math.round((e-s)/864e5);ci.value=iso(s);co.value=iso(e);
-var PP=window.NV_PRICE||P;var dp=n>=30?20:n>=7?10:0;var sub=PP*n,lsd=Math.round(sub*dp/100);var promo=window.NV_PROMO&&window.NV_PROMO.percent&&(!window.NV_PROMO.apts.length||window.NV_PROMO.apts.indexOf(APT)>-1)?Math.round(sub*window.NV_PROMO.percent/100):0;var drl=document.querySelector('#disRow span');if(drl)drl.textContent=dp&&promo?'Скидка от '+(n>=30?'30':'7')+' ночей −'+dp+'% и акция −'+window.NV_PROMO.percent+'%':dp?'Скидка от '+(n>=30?'30':'7')+' ночей −'+dp+'%':promo?'Акция −'+window.NV_PROMO.percent+'%':'';var dis=lsd+promo;var gd=window.NV_GUEST&&window.NV_GUEST.token?(window.NV_GUEST.discount||5):0;var gdis=Math.round(PP*gd/100)*n;var grow=document.getElementById('gdRow');if(!grow&&gd){grow=document.createElement('div');grow.className='dis gd';grow.id='gdRow';grow.innerHTML='<span><i class="ph-fill ph-seal-percent"></i>Ваш профиль −'+gd+'%</span><b id="gdis"></b>';var dr=document.getElementById('disRow');dr.parentNode.insertBefore(grow,dr.nextSibling)}if(grow){grow.hidden=!gd;var ge=document.getElementById('gdis');if(ge)ge.textContent='−$'+gdis}var rowDis=dis;dis+=gdis;var tot=sub-dis;
+var PP=window.NV_PRICE||P;var RCL=window.NV_RC&&window.NV_RC.sum(APT,iso(s),iso(e));if(RCL&&RCL.length===n)PP=Math.round(RCL.reduce(function(x,y){return x+y},0)/n);var dp=n>=30?20:n>=7?10:0;var sub=RCL&&RCL.length===n?RCL.reduce(function(x,y){return x+y},0):PP*n,lsd=Math.round(sub*dp/100);var promo=window.NV_PROMO&&window.NV_PROMO.percent&&(!window.NV_PROMO.apts.length||window.NV_PROMO.apts.indexOf(APT)>-1)?Math.round(sub*window.NV_PROMO.percent/100):0;var drl=document.querySelector('#disRow span');if(drl)drl.textContent=dp&&promo?'Скидка от '+(n>=30?'30':'7')+' ночей −'+dp+'% и акция −'+window.NV_PROMO.percent+'%':dp?'Скидка от '+(n>=30?'30':'7')+' ночей −'+dp+'%':promo?'Акция −'+window.NV_PROMO.percent+'%':'';var dis=lsd+promo;var gd=window.NV_GUEST&&window.NV_GUEST.token?(window.NV_GUEST.discount||5):0;var gdis=RCL&&RCL.length===n?RCL.reduce(function(x,y){return x+Math.round(y*gd/100)},0):Math.round(PP*gd/100)*n;var grow=document.getElementById('gdRow');if(!grow&&gd){grow=document.createElement('div');grow.className='dis gd';grow.id='gdRow';grow.innerHTML='<span><i class="ph-fill ph-seal-percent"></i>Ваш профиль −'+gd+'%</span><b id="gdis"></b>';var dr=document.getElementById('disRow');dr.parentNode.insertBefore(grow,dr.nextSibling)}if(grow){grow.hidden=!gd;var ge=document.getElementById('gdis');if(ge)ge.textContent='−$'+gdis}var rowDis=dis;dis+=gdis;var tot=sub-dis;
 var OF=window.NV_OFFER,useOf=!!(OF&&OF.from===ci.value&&OF.to===co.value&&OF.total>0),pcEl=document.getElementById('pc');
 if(pcEl){var topP=pcEl.querySelector('.top .price');if(topP&&!topP.__orig)topP.__orig=topP.innerHTML;
  if(useOf){pcEl.classList.add('offer');sub=OF.total;rowDis=0;tot=OF.total;if(grow)grow.hidden=true;if(topP){topP.removeAttribute('data-price');topP.innerHTML='$'+OF.day+'<span> / сутки</span><small class="offer-tag"><i class="ph-fill ph-seal-check"></i>Индивидуальная цена</small>'}}
  else if(pcEl.classList.contains('offer')){pcEl.classList.remove('offer');if(topP){topP.innerHTML=topP.__orig;topP.setAttribute('data-price',P);if(window.nvApplyDisc)window.nvApplyDisc()}}
- var r1=pcEl.querySelector('.sum>div:first-child>span');if(r1&&r1.firstChild&&r1.firstChild.nodeType===3)r1.firstChild.nodeValue='$'+(useOf?OF.day:PP)+' × '}
+ var r1=pcEl.querySelector('.sum>div:first-child>span');if(r1&&r1.firstChild&&r1.firstChild.nodeType===3)r1.firstChild.nodeValue='$'+(useOf?OF.day:RCL&&RCL.length===n&&Math.min.apply(null,RCL)!==Math.max.apply(null,RCL)?Math.min.apply(null,RCL)+'–'+Math.max.apply(null,RCL):PP)+' × '}
 document.getElementById('n').textContent=n;document.getElementById('nw').textContent=word(n);document.getElementById('sub').textContent='$'+sub;
 var drw=document.getElementById('disRow');drw.hidden=!rowDis;document.getElementById('dis').textContent='−$'+rowDis;
 var el=document.getElementById('tot'),from=+el.textContent.replace(/\D/g,'')||tot,t0=performance.now(),tok=(window.__nvTot=(window.__nvTot||0)+1);if(from===tot){el.textContent='$'+tot}else(function f(ts){if(tok!==window.__nvTot)return;var p=Math.min(1,(ts-t0)/420);p=1-Math.pow(1-p,3);el.textContent='$'+Math.round(from+(tot-from)*p);if(p<1)requestAnimationFrame(f);else el.textContent='$'+tot})(t0);

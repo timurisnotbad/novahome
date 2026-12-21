@@ -17,7 +17,7 @@ function fmt(iso){var M=[NV_T('янв'),NV_T('фев'),NV_T('мар'),NV_T('ап
 function nights(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
 function disc(n){return n>=30?20:n>=7?10:0}
 function gdisc(){var g=window.NV_GUEST;return g&&g.token?(g.discount||5):0}
-function total(price,n){var sub=price*n;return sub-Math.round(sub*disc(n)/100)-n*Math.round(price*gdisc()/100)}
+function total(price,n,apt,ci,co){var L=window.NV_RC&&apt&&ci&&co?window.NV_RC.sum(apt,ci,co):null;if(L&&L.length===n){var s=0,gd=0,g=gdisc();L.forEach(function(x){s+=x;gd+=Math.round(x*g/100)});return s-Math.round(s*disc(n)/100)-gd}var sub=price*n;return sub-Math.round(sub*disc(n)/100)-n*Math.round(price*gdisc()/100)}
 function offerFor(ci,co){var o=window.NV_OFFER;return o&&o.from===ci&&o.to===co&&o.total>0?o:null}
 
 /* ---------- apartment page ---------- */
@@ -58,8 +58,8 @@ function pageImg(apt){var c=document.querySelector('[data-apt="'+apt+'"] .im,.ca
 /* ---------- form sheet ---------- */
 var sheet;
 function openForm(apt,price,ci,co,guests,title){
-  try{if(typeof gtag==='function')gtag('event','booking_form_open',{apt:apt,value:total(price,nights(ci,co)),currency:'USD'})}catch(e){}
-  var n=nights(ci,co),OFR=offerFor(ci,co),tot=OFR?OFR.total:total(price,n);
+  try{if(typeof gtag==='function')gtag('event','booking_form_open',{apt:apt,value:total(price,nights(ci,co),apt,ci,co),currency:'USD'})}catch(e){}
+  var n=nights(ci,co),OFR=offerFor(ci,co),tot=OFR?OFR.total:total(price,n,apt,ci,co);
   loadOK(function(){});try{var pi=new Image();pi.src=(window.NV_ROOT||'')+(matchMedia('(max-width:760px)').matches?'assets/nest-one-poster-s.webp':'assets/nest-one-poster.webp')}catch(_){}
   if(!sheet){sheet=document.createElement('div');sheet.className='bk-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','bkT');document.body.appendChild(sheet);
     sheet.addEventListener('click',function(e){if(e.target===sheet||e.target.closest('.bk-x'))closeForm()});addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet.classList.contains('on'))closeForm()})}
@@ -140,7 +140,7 @@ if(sb){
         c.href='apartment-'+id+'.html?checkin='+a+'&checkout='+b+'&guests='+g;
         var bd=c.querySelector('.bd'),im=c.querySelector('.im'),badge=document.createElement('span');badge.className='av-badge';
         if(ok){free++;badge.innerHTML='<i class="ph-fill ph-check-circle"></i>Свободно';im.appendChild(badge);
-          var p=+c.dataset.price,el=document.createElement('div');el.className='nvs-tot';el.innerHTML='<span>'+n+' '+word(n)+' · '+fmt(a)+' → '+fmt(b)+'</span><b>$'+total(p,n)+'</b>';bd.appendChild(el);
+          var p=+c.dataset.price,el=document.createElement('div');el.className='nvs-tot';el.innerHTML='<span>'+n+' '+word(n)+' · '+fmt(a)+' → '+fmt(b)+'</span><b>$'+total(p,n,id,a,b)+'</b>';bd.appendChild(el);
           var cta=document.createElement('span');cta.className='btn btn-primary w100 av-cta';cta.innerHTML='Забронировать <i class="ph-bold ph-arrow-right"></i>';bd.appendChild(cta)}
         else{busyN++;badge.innerHTML=small?'<i class="ph-bold ph-users"></i>До '+c.dataset.guests+NV_T(' гостей'):'<i class="ph-bold ph-x"></i>Занято';im.appendChild(badge)}});
       out.innerHTML=free?('<b>Свободно '+free+NV_T(' из ')+cards.length+'</b> · '+fmt(a)+' → '+fmt(b)+' · '+g+' '+(g===1?NV_T('гость'):g<5?NV_T('гостя'):NV_T('гостей'))):'<b>На эти даты всё занято.</b> Попробуйте соседние даты или напишите нам.';out.className='nvs-msg '+(free?'ok':'warn');
