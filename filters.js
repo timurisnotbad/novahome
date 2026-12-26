@@ -11,7 +11,7 @@ function opts(g){return [].slice.call(g.querySelectorAll('.fchip')).map(function
 function cur(g){var o=opts(g).filter(function(x){return x.on})[0];return o&&o.v!=='all'?o:null}
 function pick(g,v){var b=g.querySelector('.fchip[data-v="'+v.replace(/"/g,'\\"')+'"]');if(b&&!b.classList.contains('on'))b.click();sync()}
 function activeCount(){return G.filter(cur).length+(sortSel&&sortSel.value!=='rec'?1:0)}
-function count(){var c=document.getElementById('catCount');var m=c&&c.textContent.match(/(\d+)\s*из\s*(\d+)/);return m?+m[1]:null}
+function count(){return window.NV_CAT?window.NV_CAT.n:null}
 
 /* ---------- desktop pills ---------- */
 var row=document.createElement('div');row.className='fx-row';
@@ -49,7 +49,7 @@ function drawSheet(){var b=sh.querySelector('.fx-body');
   b.innerHTML=G.map(function(g){return '<div class="fx-sec"><div class="fx-st"><i class="ph-bold '+(ICON[g.dataset.key]||'ph-funnel')+'"></i>'+T(TITLE[g.dataset.key]||'')+'</div><div class="fx-chips" data-k="'+g.dataset.key+'">'+opts(g).map(function(o){return '<button type="button" class="fx-c'+(o.on?' on':'')+'" data-v="'+o.v.replace(/"/g,'&quot;')+'">'+o.t+'</button>'}).join('')+'</div></div>'}).join('')+
    (sortSel?'<div class="fx-sec"><div class="fx-st"><i class="ph-bold ph-arrows-down-up"></i>'+T('Сортировка')+'</div><div class="fx-chips" data-k="__sort">'+[].map.call(sortSel.options,function(op){return '<button type="button" class="fx-c'+(op.value===sortSel.value?' on':'')+'" data-v="'+op.value+'">'+op.textContent+'</button>'}).join('')+'</div></div>':'');
   [].forEach.call(b.querySelectorAll('.fx-c'),function(c){c.addEventListener('click',function(){var k=c.parentNode.dataset.k;if(k==='__sort'){sortSel.value=c.dataset.v;sortSel.dispatchEvent(new Event('change',{bubbles:true}))}else{var g=G.filter(function(x){return x.dataset.key===k})[0];pick(g,c.dataset.v)}drawSheet()})});
-  var n=count();sh.querySelector('.fx-show').textContent=n==null?T('Показать'):('Показать '+n+' '+word(n))}
+  var n=count();sh.querySelector('.fx-show').textContent=n==null?T('Показать'):(T('Показать')+' '+n+' '+T(word(n)))}
 function closeSheet(){if(!sh||!sh.classList.contains('on'))return;sh.classList.remove('on');document.body.classList.remove('fx-open')}
 function word(n){var m=n%10,h=n%100;return h>=11&&h<=14?'апартаментов':m===1?'апартамент':m>=2&&m<=4?'апартамента':'апартаментов'}
 

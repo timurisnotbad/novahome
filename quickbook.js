@@ -1,9 +1,9 @@
 /* Nova Home — quick booking drawer (dates + guests), site-styled calendar */
 (function(){
-var NV_T=window.NV_T||function(x){return x};
+var NV_T=function(x){return window.NV_T?window.NV_T(x):x};
 var M=[NV_T('Январь'),NV_T('Февраль'),NV_T('Март'),NV_T('Апрель'),NV_T('Май'),NV_T('Июнь'),NV_T('Июль'),NV_T('Август'),NV_T('Сентябрь'),NV_T('Октябрь'),NV_T('Ноябрь'),NV_T('Декабрь')],MS=[NV_T('янв'),NV_T('фев'),NV_T('мар'),NV_T('апр'),NV_T('мая'),NV_T('июн'),NV_T('июл'),NV_T('авг'),NV_T('сен'),NV_T('окт'),NV_T('ноя'),NV_T('дек')],WD=[NV_T('Пн'),NV_T('Вт'),NV_T('Ср'),NV_T('Чт'),NV_T('Пт'),NV_T('Сб'),NV_T('Вс')];
 var iso=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function word(n){var m=n%10,h=n%100;if(h>=11&&h<=14)return NV_T('ночей');if(m===1)return NV_T('ночь');if(m>=2&&m<=4)return NV_T('ночи');return NV_T('ночей')}
+function word(n){var m=n%10,h=n%100;if(h>=11&&h<=14)return NV_T('ночей');if(m===1&&(n===1||(document.documentElement.lang||'ru')==='ru'))return NV_T('ночь');if(m>=2&&m<=4)return NV_T('ночи');return NV_T('ночей')}
 function gw(n){return n===1?NV_T('гость'):n<5?NV_T('гостя'):NV_T('гостей')}
 var today=new Date();today.setHours(0,0,0,0);
 var s=null,e=null,g=2,mode='in',view=new Date(today.getFullYear(),today.getMonth(),1),el,built=false;

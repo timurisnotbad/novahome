@@ -1,6 +1,6 @@
 /* Nova Home — own booking (no widgets). Set API to your Worker URL after deploy. */
 (function(){
-var NV_T=window.NV_T||function(x){return x};
+var NV_T=function(x){return window.NV_T?window.NV_T(x):x};
 var API=(window.NV_BOOK_API||'').replace(/\/$/,'');
 window.NV_PAY=function(id,tk,btn){if(!API)return;var lab=btn&&btn.querySelector('span');if(btn){btn.disabled=true;btn.classList.add('busy')}if(lab)lab.textContent=NV_T('Открываем оплату…');var c=new AbortController();setTimeout(function(){c.abort()},12000);fetch(API+'/pay/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,t:tk,lang:document.documentElement.lang||'ru'}),signal:c.signal}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.message||d.error||'error');return d})}).then(function(d){if(typeof gtag==='function')gtag('event','begin_checkout',{value:d.usd,currency:'USD'});location.href=d.url}).catch(function(e){if(btn){btn.disabled=false;btn.classList.remove('busy')}if(lab)lab.textContent=NV_T('Оплатить онлайн');var m=e.name==='AbortError'?NV_T('Платёжная система отвечает слишком долго. Попробуйте ещё раз.'):e.message;var er=btn&&btn.parentNode.querySelector('.bk-payerr');if(!er&&btn){er=document.createElement('div');er.className='bk-err bk-payerr';btn.parentNode.insertBefore(er,btn.nextSibling)}if(er){er.textContent=m;er.hidden=false}})};
 var ICAL=window.NV_ICAL||{};
@@ -12,7 +12,7 @@ document.documentElement.classList.add('nv-own-booking');
 var PRICE={};
 function j(u,o){var c=new AbortController(),t=setTimeout(function(){c.abort()},9000);o=o||{};o.signal=c.signal;return fetch(API+u,o).then(function(r){clearTimeout(t);return r.json().then(function(d){if(!r.ok){var e=new Error(d.message||d.error||'error');e.code=d.error;e.status=r.status;throw e}return d})})}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function word(n){var m=n%10,h=n%100;if(h>=11&&h<=14)return NV_T('ночей');if(m===1)return NV_T('ночь');if(m>=2&&m<=4)return NV_T('ночи');return NV_T('ночей')}
+function word(n){var m=n%10,h=n%100;if(h>=11&&h<=14)return NV_T('ночей');if(m===1&&(n===1||(document.documentElement.lang||'ru')==='ru'))return NV_T('ночь');if(m>=2&&m<=4)return NV_T('ночи');return NV_T('ночей')}
 function fmt(iso){var M=[NV_T('янв'),NV_T('фев'),NV_T('мар'),NV_T('апр'),NV_T('мая'),NV_T('июн'),NV_T('июл'),NV_T('авг'),NV_T('сен'),NV_T('окт'),NV_T('ноя'),NV_T('дек')],p=iso.split('-');return +p[2]+' '+M[+p[1]-1]}
 function nights(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
 function disc(n){return n>=30?20:n>=7?10:0}
@@ -35,13 +35,13 @@ if(pc){
   var last=0,inflight=null,lg=document.querySelector('.cal-legend'),cal=document.getElementById('cal');
   function ago(){var s=Math.round((Date.now()-last)/1000);return s<10?NV_T('только что'):s<60?s+NV_T(' сек назад'):Math.round(s/60)+NV_T(' мин назад')}
   function sync(fresh){if(inflight)return inflight;st.classList.remove('ok','warn');st.querySelector('.t').textContent=NV_T('Сверяем даты с календарём…');if(cal)cal.classList.add('syncing');
-    inflight=busyFor(APT,fresh).then(function(list){var m={};list.forEach(function(x){m[x]=1});window.NV_BUSY=m;last=Date.now();if(lg)lg.hidden=false;if(window.NV_CAL)window.NV_CAL.refresh();st.classList.add('ok');st.querySelector('.t').textContent=NV_T('Даты актуальны · обновлено ')+ago()})
+    inflight=busyFor(APT,fresh).then(function(list){var m={};list.forEach(function(x){m[x]=1});window.NV_BUSY=m;last=Date.now();if(lg)lg.hidden=false;if(window.NV_CAL)window.NV_CAL.refresh();st.classList.add('ok');st.querySelector('.t').textContent=NV_T('Даты актуальны')})
     .catch(function(){st.classList.add('warn');st.querySelector('.t').textContent=NV_T('Не удалось сверить даты — проверим при бронировании')})
     .then(function(){inflight=null;if(cal)cal.classList.remove('syncing')});return inflight}
   sync(false);
   document.addEventListener('nv:calopen',function(){if(Date.now()-last>15000)sync(true)});
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-last>60000)sync(true)});
-  setInterval(function(){if(last&&st.classList.contains('ok'))st.querySelector('.t').textContent=NV_T('Даты актуальны · обновлено ')+ago()},15000);
+  setInterval(function(){if(last&&st.classList.contains('ok'))st.querySelector('.t').textContent=NV_T('Даты актуальны')},15000);
   bk.addEventListener('click',function(ev){ev.preventDefault();var ci=document.getElementById('ci').value,co=document.getElementById('co').value;if(!ci||!co){document.getElementById('drBtn').click();return}openForm(APT,P,ci,co,+document.getElementById('gs').value,document.querySelector('.ap-head h1').textContent)});
 }
 
@@ -52,9 +52,9 @@ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{typ
 
 
 /* ---------- success screen loader (v4) ---------- */
-function loadOK(cb){if(window.NV_OK)return cb();if(window.__nvOKq){window.__nvOKq.push(cb);return}window.__nvOKq=[cb];var sc=document.createElement('script');sc.src=(window.NV_ROOT||'')+'success.js?v=v64';sc.onload=function(){var q=window.__nvOKq||[];window.__nvOKq=null;q.forEach(function(f){try{f()}catch(e){}})};sc.onerror=function(){window.NV_OK=null;window.__nvOKq=null};document.head.appendChild(sc)}
+function loadOK(cb){if(window.NV_OK)return cb();if(window.__nvOKq){window.__nvOKq.push(cb);return}window.__nvOKq=[cb];var sc=document.createElement('script');sc.src=(window.NV_ROOT||'')+'success.js?v=v75';sc.onload=function(){var q=window.__nvOKq||[];window.__nvOKq=null;q.forEach(function(f){try{f()}catch(e){}})};sc.onerror=function(){window.NV_OK=null;window.__nvOKq=null};document.head.appendChild(sc)}
 function pageFloor(){var els=document.querySelectorAll('div,dt,span,small');for(var i=0;i<els.length;i++){var t=els[i].textContent.trim();if((t==='Этаж'||t==='Floor'||t==='Qavat')&&els[i].nextElementSibling){var n=parseInt(els[i].nextElementSibling.textContent,10);if(n>0&&n<60)return n}}return ''}
-function pageImg(apt){var c=document.querySelector('[data-apt="'+apt+'"] .im,.cat-card[data-id="'+apt+'"] .im');if(c){var m=(c.style.backgroundImage||'').match(/url\(["']?([^"')]+)/);if(m)return m[1]}var og=document.querySelector('meta[property="og:image"]');if(og&&/apartment-/.test(location.pathname))return (window.NV_ROOT||'')+og.content.replace(/^https?:\/\/[^\/]+\//,'');return ''}
+function pageImg(apt){var A=window.NV_APTS&&window.NV_APTS[apt],p0=A&&A.photos&&A.photos[0];if(p0&&!/^https?:/.test(p0.k)&&API)return API+'/img/'+(p0.m||p0.k);var c=document.querySelector('[data-apt="'+apt+'"] .im,.cat-card[data-id="'+apt+'"] .im');if(c){var m=(c.style.backgroundImage||'').match(/url\(["']?([^"')]+)/);if(m)return m[1]}var og=document.querySelector('meta[property="og:image"]');if(og&&/apartment-/.test(location.pathname))return (window.NV_ROOT||'')+og.content.replace(/^https?:\/\/[^\/]+\//,'');return ''}
 /* ---------- form sheet ---------- */
 var sheet;
 function openForm(apt,price,ci,co,guests,title){
@@ -67,12 +67,12 @@ function openForm(apt,price,ci,co,guests,title){
   sheet.innerHTML='<form class="bk-card" novalidate>'+
    '<button type="button" class="bk-x" aria-label="Закрыть"><i class="ph-bold ph-x"></i></button>'+
    '<div class="eyebrow">Бронирование</div><h3 id="bkT">'+esc(title)+'</h3>'+
-   '<div class="bk-sum"><div><small>Заезд</small><b>'+fmt(ci)+'</b></div><i class="ph-bold ph-arrow-right"></i><div><small>Выезд</small><b>'+fmt(co)+'</b></div><div class="bk-tot"><small>'+n+' '+word(n)+' · '+guests+NV_T(' гост.')+(OFR?NV_T(' · индивидуальная цена'):gdisc()?NV_T(' · профиль −')+gdisc()+'%':'')+'</small><b>$'+tot+'</b></div></div>'+(gdisc()||OFR?'':'<div class="bk-promo"><i class="ph-fill ph-gift"></i><span>Профиль гостя даёт ещё <b>−5%</b> на эту и все следующие брони.</span><button type="button" class="nv-reg-open" id="bkReg">Получить</button></div>')+
+   '<div class="bk-sum"><div><small>Заезд</small><b>'+fmt(ci)+'</b></div><i class="ph-bold ph-arrow-right"></i><div><small>Выезд</small><b>'+fmt(co)+'</b></div><div class="bk-tot"><small>'+n+' '+word(n)+' · '+guests+' '+NV_T(guests===1?'гость':guests<5?'гостя':'гостей')+(OFR?NV_T(' · индивидуальная цена'):gdisc()?NV_T(' · профиль −')+gdisc()+'%':'')+'</small><b>$'+tot+'</b></div></div>'+(gdisc()||OFR?'':'<div class="bk-promo"><i class="ph-fill ph-gift"></i><span>'+NV_T('Профиль гостя: −5% на эту и следующие брони')+'</span><button type="button" class="nv-reg-open" id="bkReg">Получить</button></div>')+
    '<label>Имя и фамилия<input name="name" autocomplete="name" required minlength="2" value="'+esc(saved.name||'')+'"></label>'+
    '<label>Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+998 90 000 00 00" value="'+esc(saved.phone||'')+'"></label>'+
    '<div class="bk-seg" role="radiogroup" aria-label="Мессенджер"><label><input type="radio" name="messenger" value="Telegram" checked><span><i class="ph-fill ph-telegram-logo"></i>Telegram</span></label><label><input type="radio" name="messenger" value="WhatsApp"><span><i class="ph-fill ph-whatsapp-logo"></i>WhatsApp</span></label></div>'+
    '<label>Email <small>необязательно</small><input name="email" type="email" inputmode="email" autocomplete="email" value="'+esc(saved.email||'')+'"></label>'+
-   '<label>Примерное время заезда<span class="bk-sel"><select name="arrival">'+(function(){var o='';for(var h=0;h<24;h++)for(var m=0;m<60;m+=30){var t=(h<10?'0':'')+h+':'+(m?'30':'00');o+='<option value="'+t+'"'+(t==='14:00'?' selected':'')+'>'+t+(h<14&&h>=5?' · ранний':'')+'</option>'}return o})()+'<option value="не знаю">Пока не знаю</option></select><i class="ph-bold ph-caret-down"></i></span><small class="bk-hint" id="arrHint" hidden><i class="ph-fill ph-clock"></i>Стандартный заезд с 14:00. Постараемся подготовить апартамент раньше, если будет возможность — уточним до заселения.</small></label>'+
+   '<label>Примерное время заезда<span class="bk-sel"><select name="arrival">'+(function(){var o='';for(var h=0;h<24;h++)for(var m=0;m<60;m+=30){var t=(h<10?'0':'')+h+':'+(m?'30':'00');o+='<option value="'+t+'"'+(t==='14:00'?' selected':'')+'>'+t+(h<14&&h>=5?' · '+NV_T('ранний'):'')+'</option>'}return o})()+'<option value="не знаю">Пока не знаю</option></select><i class="ph-bold ph-caret-down"></i></span><small class="bk-hint" id="arrHint" hidden><i class="ph-fill ph-clock"></i>Стандартный заезд с 14:00. Постараемся подготовить апартамент раньше, если будет возможность — уточним до заселения.</small></label>'+
    '<label>Комментарий <small>необязательно</small><textarea name="comment" rows="2" placeholder="Пожелания, вопросы"></textarea></label>'+
    '<input name="website" class="bk-hp" tabindex="-1" autocomplete="off" aria-hidden="true">'+
    '<label class="bk-agree"><input type="checkbox" name="agree" required><span>Согласен с <a href="'+(window.NV_ROOT||'')+'docs/oferta.pdf" target="_blank" rel="noopener">договором оферты</a></span></label>'+
@@ -125,33 +125,44 @@ if(sb){
   var t=new Date();t.setHours(0,0,0,0);var iso=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   var q=new URLSearchParams(location.search);if(q.get('checkin'))fi.value=q.get('checkin');if(q.get('checkout'))ti.value=q.get('checkout');
   
+  /* v7.5: one place decides what a card shows for the chosen dates; it is repainted whenever prices, photos or the guest discount arrive */
+  var LAST=null;
+  function gw(g){return NV_T(g===1?'гость':g<5?'гостя':'гостей')}
+  function cid(c){var m=(c.getAttribute('href')||'').match(/apartment-(\d+)|[?&]id=(\d+)/)||[];return m[1]||m[2]}
+  function clean(c){c.classList.remove('na','na-small');delete c.dataset.stay;['.nvs-tot','.av-badge','.av-cta'].forEach(function(s){var o=c.querySelector(s);if(o)o.remove()})}
+  function paint(){if(!LAST||!grid)return 0;var a=LAST.a,b=LAST.b,g=LAST.g,n=LAST.n,free=0,busy=0;
+    grid.classList.add('searched');
+    grid.querySelectorAll('.cat-card').forEach(function(c){var id=cid(c),r=LAST.apts[id],small=+c.dataset.guests<g,ok=r&&r.free!==false&&!small;clean(c);
+      c.classList.toggle('na',!ok);c.classList.toggle('na-small',!ok&&small&&!!r&&r.free!==false);
+      var h=c.getAttribute('href'),q=new URLSearchParams(h.split('?')[1]||'');q.set('checkin',a);q.set('checkout',b);q.set('guests',g);c.setAttribute('href',h.split('?')[0]+'?'+q);
+      if(ok){free++;var t=total(+c.dataset.price,n,id,a,b),av=Math.round(t/n);c.dataset.stay=t;
+        var el=document.createElement('div');el.className='nvs-tot';el.innerHTML='<b>$'+t+'</b><span>'+NV_T('за')+' '+n+' '+word(n)+(n>1?' · '+(av*n===t?'':'≈ ')+'$'+av+' '+NV_T('/ сутки'):'')+'</span>';c.querySelector('.bd').appendChild(el);
+        var cta=document.createElement('span');cta.className='btn btn-primary w100 av-cta';cta.innerHTML=NV_T('Забронировать')+' <i class="ph-bold ph-arrow-right"></i>';c.querySelector('.bd').appendChild(cta)}
+      else{busy++;var bg=document.createElement('span');bg.className='av-badge';bg.innerHTML=small?'<i class="ph-bold ph-users"></i>'+NV_T('до '+c.dataset.guests+' гостей'):'<i class="ph-bold ph-x"></i>'+NV_T('Занято');c.querySelector('.im').appendChild(bg)}});
+    var sep=grid.querySelector('.av-sep');if(!sep){sep=document.createElement('div');sep.className='av-sep';grid.appendChild(sep)}sep.innerHTML=busy?'<span>'+NV_T('Недоступно на эти даты')+' · '+busy+'</span>':'';sep.style.display=busy&&free?'':'none';
+    window.NV_STAY={label:fmt(a)+' → '+fmt(b)};if(window.NV_CAT_APPLY)window.NV_CAT_APPLY();return free}
+  function unpaint(){LAST=null;window.NV_STAY=null;if(!grid)return;grid.classList.remove('searched');grid.querySelectorAll('.cat-card').forEach(function(c){clean(c);c.setAttribute('href',c.getAttribute('href').replace(/[?&](checkin|checkout|guests)=[^&]*/g,'').replace(/^([^?&]*)&/,'$1?'))});var sep=grid.querySelector('.av-sep');if(sep)sep.remove();pillSync();if(window.NV_CAT_APPLY)window.NV_CAT_APPLY()}
+  ['nv:cms','nv:rc','nv:guest'].forEach(function(e){document.addEventListener(e,paint)});
+  /* dates stay at hand while the guest scrolls the list (phone) */
+  var pill=null,pq=0;
+  function pillSync(){pq=0;var on=false;if(LAST&&grid){var r=grid.getBoundingClientRect(),s=sb.getBoundingClientRect();on=s.bottom<0&&r.top<innerHeight*.6&&r.bottom>innerHeight*.5}
+    if(on&&!pill){pill=document.createElement('button');pill.type='button';pill.id='avPill';pill.className='av-pill';pill.setAttribute('data-qb','');document.body.appendChild(pill)}
+    if(pill){if(LAST)pill.innerHTML='<i class="ph-bold ph-calendar-blank"></i><b>'+fmt(LAST.a)+' → '+fmt(LAST.b)+'</b><em>'+NV_T('Изменить')+'</em>';pill.classList.toggle('on',on)}document.body.classList.toggle('pill-on',on)}
+  if(grid)addEventListener('scroll',function(){if(!pq)pq=requestAnimationFrame(pillSync)},{passive:true});
   sb.addEventListener('submit',function(ev){ev.preventDefault();var a=fi.value,b=ti.value,g=+gi.value||1;
     if(!a||!b||b<=a){if(window.NV_QB){window.NV_QB.open({from:a,to:'',guests:g});return}out.textContent=NV_T('Выберите даты заезда и выезда');out.className='nvs-msg warn';return}
     if(!grid){location.href='booking.html?checkin='+a+'&checkout='+b+'&guests='+g+'#apts';return}
-    /* index: no catalog here → open catalog with dates */
-    if(!grid){location.href='booking.html?checkin='+a+'&checkout='+b+'&guests='+g+'#apts';return}
-    out.textContent=NV_T('Ищем свободные апартаменты…');out.className='nvs-msg';sb.classList.add('busy');
-    j('/availability?from='+a+'&to='+b).then(function(d){sb.classList.remove('busy');
-      var cards=grid?grid.querySelectorAll('.cat-card'):[],free=0,n=d.nights;
-      var busyN=0;
-      cards.forEach(function(c){var id=(c.getAttribute('href').match(/apartment-(\d+)/)||[])[1],r=d.apts[id],small=+c.dataset.guests<g,ok=r&&r.free!==false&&!small;
-        c.classList.toggle('na',!ok);c.classList.toggle('na-small',!ok&&small&&r&&r.free!==false);
-        ['.nvs-tot','.av-badge','.av-cta'].forEach(function(s){var o=c.querySelector(s);if(o)o.remove()});
-        c.href='apartment-'+id+'.html?checkin='+a+'&checkout='+b+'&guests='+g;
-        var bd=c.querySelector('.bd'),im=c.querySelector('.im'),badge=document.createElement('span');badge.className='av-badge';
-        if(ok){free++;badge.innerHTML='<i class="ph-fill ph-check-circle"></i>Свободно';im.appendChild(badge);
-          var p=+c.dataset.price,el=document.createElement('div');el.className='nvs-tot';el.innerHTML='<span>'+n+' '+word(n)+' · '+fmt(a)+' → '+fmt(b)+'</span><b>$'+total(p,n,id,a,b)+'</b>';bd.appendChild(el);
-          var cta=document.createElement('span');cta.className='btn btn-primary w100 av-cta';cta.innerHTML='Забронировать <i class="ph-bold ph-arrow-right"></i>';bd.appendChild(cta)}
-        else{busyN++;badge.innerHTML=small?'<i class="ph-bold ph-users"></i>До '+c.dataset.guests+NV_T(' гостей'):'<i class="ph-bold ph-x"></i>Занято';im.appendChild(badge)}});
-      out.innerHTML=free?('<b>Свободно '+free+NV_T(' из ')+cards.length+'</b> · '+fmt(a)+' → '+fmt(b)+' · '+g+' '+(g===1?NV_T('гость'):g<5?NV_T('гостя'):NV_T('гостей'))):'<b>На эти даты всё занято.</b> Попробуйте соседние даты или напишите нам.';out.className='nvs-msg '+(free?'ok':'warn');
-      if(grid){grid.classList.add('searched');var sep=grid.querySelector('.av-sep');if(!sep){sep=document.createElement('div');sep.className='av-sep';grid.appendChild(sep)}sep.innerHTML=busyN?'<span>Недоступно на эти даты · '+busyN+'</span>':'';sep.style.display=busyN&&free?'':'none';
-        var pill=document.getElementById('avPill');if(!pill){pill=document.createElement('button');pill.type='button';pill.id='avPill';pill.className='av-pill';pill.setAttribute('data-qb','');document.body.appendChild(pill)}
-        pill.innerHTML='<span class="av-go"><i class="ph-fill ph-calendar-check"></i><span><b>'+(free?NV_T('Свободно ')+free+NV_T(' · к списку'):NV_T('Всё занято'))+'</b><small>'+fmt(a)+' → '+fmt(b)+' · '+g+' гост.</small></span></span><em data-qb>Изменить</em>';pill.removeAttribute('data-qb');pill.classList.add('on');pill.onclick=function(ev){if(ev.target.closest('[data-qb]'))return;var f=grid.querySelector('.cat-card:not(.na)')||grid;scrollTo({top:f.getBoundingClientRect().top+scrollY-84,behavior:'smooth'})}}
-      var tgt=document.getElementById('catCount')||document.getElementById('apts');var first=grid&&grid.querySelector('.cat-card:not(.na)');var goTo=function(){var el=(matchMedia('(max-width:760px)').matches&&first)?first:tgt;if(!el)return;var top=el.getBoundingClientRect().top+scrollY-(matchMedia('(max-width:760px)').matches?84:100);scrollTo({top:top,behavior:'smooth'})};requestAnimationFrame(function(){setTimeout(goTo,60)});setTimeout(goTo,450);
-      var cc=document.getElementById('catCount');if(cc)cc.innerHTML=free?'<b>'+free+'</b> свободно на выбранные даты · <a href="#" class="av-reset">сбросить</a>':'Нет свободных на эти даты · <a href="#" class="av-reset">сбросить</a>';
-    }).catch(function(){sb.classList.remove('busy');out.textContent=NV_T('Не удалось проверить наличие. Напишите нам в Telegram — ответим за 5 минут.');out.className='nvs-msg warn'});
+    var tok=sb.__tok=(sb.__tok||0)+1;unpaint();out.textContent=NV_T('Ищем свободные апартаменты…');out.className='nvs-msg';sb.classList.add('busy');
+    var u='/availability?from='+a+'&to='+b;
+    j(u).catch(function(e){if(e.status&&e.status<500)throw e;return j(u)}).then(function(d){if(tok!==sb.__tok)return;sb.classList.remove('busy');
+      LAST={a:a,b:b,g:g,n:d.nights||nights(a,b),apts:d.apts};var free=paint();
+      out.className='nvs-msg'+(free?'':' warn');out.innerHTML=free?'':'<b>'+NV_T('На эти даты всё занято.')+'</b> '+NV_T('Попробуйте соседние даты или напишите нам.');
+      try{var qs=new URLSearchParams(location.search);qs.set('checkin',a);qs.set('checkout',b);qs.set('guests',g);history.replaceState(history.state,'',location.pathname+'?'+qs+'#apts')}catch(e){}
+      if(!free)return;var go=function(){var el=document.getElementById('catCount');if(el)scrollTo({top:el.getBoundingClientRect().top+scrollY-(matchMedia('(max-width:760px)').matches?84:100),behavior:'smooth'})};setTimeout(go,60)
+    }).catch(function(){if(tok!==sb.__tok)return;sb.classList.remove('busy');
+      out.innerHTML='<b>'+NV_T('Не удалось проверить даты.')+'</b> '+NV_T('Попробуйте ещё раз или свяжитесь с нами — ответим за 5 минут.')+'<span class="nvs-act"><button type="submit">'+NV_T('Повторить')+'</button><a href="https://t.me/novahome_uzb" target="_blank" rel="noopener">Telegram</a><a href="tel:+998900115074">'+NV_T('Позвонить')+'</a></span>';out.className='nvs-msg warn'});
   });
-  document.addEventListener('click',function(ev){var r=ev.target.closest('.av-reset');if(!r)return;ev.preventDefault();fi.value='';ti.value='';document.querySelectorAll('.hs-v').forEach(function(x){x.textContent=NV_T('Выберите');x.classList.add('ph')});grid.classList.remove('searched');grid.querySelectorAll('.cat-card').forEach(function(c){c.classList.remove('na','na-small');['.nvs-tot','.av-badge','.av-cta'].forEach(function(s){var o=c.querySelector(s);if(o)o.remove()});c.href=c.href.split('?')[0]});var sep=grid.querySelector('.av-sep');if(sep)sep.remove();var pill=document.getElementById('avPill');if(pill)pill.classList.remove('on');out.textContent='';var cc=document.getElementById('catCount');if(cc)cc.textContent=NV_T('Показано ')+grid.querySelectorAll('.cat-card').length+NV_T(' из ')+grid.querySelectorAll('.cat-card').length;history.replaceState(null,'',location.pathname+'#apts')});
+  document.addEventListener('click',function(ev){var r=ev.target.closest('.av-reset');if(!r)return;ev.preventDefault();fi.value='';ti.value='';document.querySelectorAll('.hs-v').forEach(function(x){x.textContent=NV_T('Выберите');x.classList.add('ph')});out.textContent='';unpaint();history.replaceState(null,'',location.pathname+'#apts')});
   if(fi.value&&ti.value)sb.requestSubmit?sb.requestSubmit():sb.dispatchEvent(new Event('submit'));
 }
 /* prefill apartment page dates from ?checkin&checkout */

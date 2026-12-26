@@ -695,3 +695,51 @@ html.ph-wait [class^="ph-"]::before,html.ph-wait [class*=" ph-"]::before{visibil
 @media(max-width:1100px){.logos .lg-ta{height:44px;font-size:14px}.trust .logos{gap:14px}}
 @media(max-width:1320px) and (min-width:1101px){.trust .logos{gap:16px}.trust .logos img{height:52px}.trust .logos img[alt="Instagram"]{height:38px}.logos .lg-ta{height:52px;font-size:14.5px}}
 @media(max-width:1100px){.trust .logos{flex-wrap:wrap}}
+
+/* ===== v7.5 ===== */
+html,body{overflow-x:clip;max-width:100%}
+html.lb-open,html.lb-open body{overflow:hidden}
+html.lb-open .mdock,html.lb-open .fchat,html.lb-open .mcta{visibility:hidden}
+.giant{text-transform:none}.giant::first-letter{text-transform:uppercase}
+/* gallery */
+.gal .g{cursor:zoom-in}
+.gal button.all{border:0;cursor:pointer;color:var(--ink)}
+.gal.few{grid-template-rows:520px;grid-template-columns:repeat(2,1fr)}.gal.few .g:first-child{grid-row:auto;grid-column:auto}
+.gal.few.n1{grid-template-columns:1fr}.gal.few.n3{grid-template-columns:2fr 1fr 1fr}.gal.few.n4{grid-template-columns:2fr 1fr 1fr 1fr}
+.gal-nav{display:none}
+.lb .lb-t{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
+.lb .lb-t::-webkit-scrollbar{display:none}
+.lb .lb-s{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
+.lb .lb-s img{max-width:92vw;max-height:84vh;transition:none}
+.lb button:disabled{opacity:.3}
+@media(max-width:760px){
+.lb .lb-s img{width:100vw;max-width:100vw;max-height:78vh;border-radius:0}
+.ap-hero .wrap{position:relative}
+.ap-hero .gal,.ap-hero .gal.few{display:flex;gap:6px;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scroll-padding:0}
+.ap-hero .gal .g{flex:0 0 calc(100% - 34px)}
+.ap-hero .gal.n1 .g{flex-basis:100%}
+.ap-hero .gal .g:last-child{scroll-snap-align:end}
+.ap-hero .gal-cnt{display:flex;align-items:center;gap:6px;pointer-events:auto;font-size:13px;padding:8px 12px;border-radius:99px;margin:-70px 14px 37px 0;height:33px;box-sizing:border-box}
+.ap-hero .gal-nav{display:block;order:1;height:0;position:relative;z-index:3}
+.ap-hero .gal-nav button{position:absolute;top:calc((100vw - 34px)*-.375 - 22px);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 16px rgba(0,0,0,.22)}
+.ap-hero .gal-nav button[hidden]{display:none}
+.ap-hero .gal-nav .p{left:12px}.ap-hero .gal-nav .n{right:12px}
+}
+/* call button */
+.side-card .call-btn{width:100%;min-height:64px;gap:14px;justify-content:center;font-size:18px}
+.side-card .call-btn>i{font-size:24px}.side-card .call-btn>span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;color:inherit;font-size:inherit}
+.side-card .call-btn small{font:500 13px/1.3 var(--font);opacity:.75}
+/* search result messages */
+.nvs-msg:empty{display:none}
+.nvs-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nvs-act>*{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--ink);background:none;color:var(--ink);font:600 14px var(--font);cursor:pointer}
+@media(max-width:760px){.pc .cal{left:-22px;right:-22px;padding:14px 12px}.pc .cal-g,.pc .cal-w{grid-template-columns:repeat(7,minmax(0,1fr))}.pc .cal-g button{min-width:0;width:100%}}
+.nvs-msg.warn,.nvs-msg.warn b{color:var(--ink)}
+.nvs-act>button{background:var(--ink);color:#fff}
+/* card total for the stay */
+.cat-grid.searched .cat-card:not(.na) .bd .pr{display:none!important}
+.cat-grid .cat-card:not(.na) .nvs-tot{justify-content:flex-start;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cat-grid .cat-card:not(.na) .nvs-tot b{font:700 26px/1.1 var(--font);letter-spacing:-.03em}
+body.pill-on .mdock,body.pill-on .fchat{opacity:0!important;pointer-events:none!important}
+@media(max-width:760px){.av-pill{padding:7px 7px 7px 16px}.av-pill>i{font-size:18px;color:var(--ink)}.av-pill em{margin-left:4px}}
+.call-chip{margin-top:14px;width:100%;color:#fff!important}.call-chip i{font-size:18px!important;width:auto!important;height:auto!important;background:none!important;color:#fff!important;margin:0!important}

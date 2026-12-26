@@ -7,8 +7,8 @@ function code(n){var m=/(\d{1,4})\s*$/.exec(String(n||''));return m?('000'+m[1])
 function add(i,n){var d=new Date(i+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 function use(d){if(!d||!d.enabled||!d.apartments)return;R.data=d;R.map={};d.apartments.forEach(function(a){var c=code(a.name);if(c&&!R.map[c])R.map[c]=a})}
 R.night=function(apt,day){var a=R.data&&R.map[apt];if(!a)return null;var i=Math.round((Date.parse(day+'T00:00:00Z')-Date.parse(R.data.from+'T00:00:00Z'))/864e5),c=a.days[i];return c&&c[0]?c[0]:null};
-/* prices of every night [ci, co) or null when one is missing (then the site falls back to its own price) */
-R.sum=function(apt,ci,co){if(!R.data||!R.map[apt]||!ci||!co)return null;var n=Math.round((Date.parse(co)-Date.parse(ci))/864e5);if(!(n>0)||n>190)return null;var L=[];for(var i=0;i<n;i++){var p=R.night(apt,add(ci,i));if(!p)return null;L.push(p)}return L};
+/* prices of every night [ci, co). A night without a price in the chessboard counts at the «from» price the guest sees on the card */
+R.sum=function(apt,ci,co){if(!R.data||!R.map[apt]||!ci||!co)return null;var n=Math.round((Date.parse(co)-Date.parse(ci))/864e5);if(!(n>0)||n>190)return null;var L=[];var base=0;for(var i=0;i<n;i++){var p=R.night(apt,add(ci,i));if(!p)p=base||(base=R.from(apt)||0);if(!p)return null;L.push(p)}return L};
 /* «from» price: the lowest free night of the next 30 days (any priced night if all are taken) */
 R.from=function(apt){var a=R.data&&R.map[apt];if(!a)return null;var best=null,any=null;for(var i=0;i<30&&i<a.days.length;i++){var c=a.days[i];if(!c[0])continue;if(any===null||c[0]<any)any=c[0];if(c[1]&&(best===null||c[0]<best))best=c[0]}return best||any};
 var k=null;try{k=JSON.parse(sessionStorage.getItem('nvRc')||'null')}catch(e){}
@@ -81,18 +81,26 @@ document.addEventListener('visibilitychange',function(){document.hidden?clearInt
 document.querySelectorAll('a[data-scroll]').forEach(function(a){a.addEventListener('click',function(e){var t=document.getElementById(a.dataset.scroll);if(!t)return;e.preventDefault();scrollTo({top:t.getBoundingClientRect().top+scrollY-84,behavior:'smooth'})})});
 var rm=document.getElementById('revMore');if(rm)rm.addEventListener('click',function(){document.querySelector('.rev-grid').classList.add('all')});
 /* catalog filters */
-(function(){var grid=document.getElementById('catGrid');if(!grid)return;var cards=Array.prototype.slice.call(grid.querySelectorAll('.cat-card')),cnt=document.getElementById('catCount'),empty=document.getElementById('catEmpty'),sort=document.getElementById('catSort');
-var meta=cards.map(function(c){var m=c.querySelector('.m').textContent.match(/(\d+) m/);return{el:c,type:c.dataset.type,guests:+c.dataset.guests,complex:c.dataset.complex,price:+c.dataset.price,floor:+c.dataset.floor,extra:c.dataset.extra.split(','),area:m?+m[1]:0,idx:cards.indexOf(c)}});
-cards.forEach(function(c){c.classList.add('in');c.style.removeProperty('--d')});
-var st={type:'all',guests:'all',extra:'all',complex:'all'},raf;
-function apply(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){var v=sort.value,n=0,arr=meta.slice();
-if(v==='price')arr.sort(function(a,b){return a.price-b.price});else if(v==='price-d')arr.sort(function(a,b){return b.price-a.price});else if(v==='floor-d')arr.sort(function(a,b){return b.floor-a.floor});else if(v==='area-d')arr.sort(function(a,b){return b.area-a.area});else arr.sort(function(a,b){return a.idx-b.idx});
-var frag=document.createDocumentFragment();arr.forEach(function(m){var ok=(st.complex==='all'||m.complex===st.complex)&&(st.type==='all'||m.type===st.type)&&(st.guests==='all'||m.guests>=+st.guests)&&(st.extra==='all'||(st.extra==='high'?m.floor>=10:m.extra.indexOf(st.extra)>-1));m.el.classList.toggle('hide',!ok);if(ok)n++;frag.appendChild(m.el)});grid.appendChild(frag);
-cnt.textContent='Показано '+n+' из '+cards.length;empty.hidden=n>0})}
+(function(){var grid=document.getElementById('catGrid');if(!grid)return;var cnt=document.getElementById('catCount'),empty=document.getElementById('catEmpty'),sort=document.getElementById('catSort'),seq=0;
+/* v7.5: everything is read from the cards at the moment of sorting — prices, photos and new apartments arrive after the page has opened */
+var T=function(x){return window.NV_T?window.NV_T(x):x};
+function cards(){return [].slice.call(grid.querySelectorAll('.cat-card'))}
+function meta(c){if(c.__i==null)c.__i=seq++;var m=((c.querySelector('.m')||{}).textContent||'').match(/(\d+)\s*[mм]²/),d=c.dataset;return{el:c,type:d.type,guests:+d.guests||0,complex:d.complex,price:+(grid.classList.contains('searched')&&d.stay||d.price)||0,floor:+d.floor||0,extra:(d.extra||'').split(','),area:m?+m[1]:0,idx:c.__i}}
+function word(n){var m=n%10,h=n%100;return T(h>=11&&h<=14?'апартаментов':m===1&&(n===1||(document.documentElement.lang||'ru')==='ru')?'апартамент':m>=2&&m<=4?'апартамента':'апартаментов')}
+cards().forEach(function(c){c.classList.add('in');c.style.removeProperty('--d');meta(c)});
+var st={type:'all',guests:'all',extra:'all',complex:'all'};
+function apply(){var v=sort.value,n=0,arr=cards().map(meta),up=function(k,dir){return function(a,b){if(!a[k]!==!b[k])return a[k]?-1:1;return (a[k]-b[k])*dir||a.idx-b.idx}};
+arr.sort(v==='price'?up('price',1):v==='price-d'?up('price',-1):v==='floor-d'?up('floor',-1):v==='area-d'?up('area',-1):function(a,b){return a.idx-b.idx});
+var S=grid.classList.contains('searched')&&window.NV_STAY,frag=document.createDocumentFragment();arr.forEach(function(m){var ok=(st.complex==='all'||m.complex===st.complex)&&(st.type==='all'||m.type===st.type)&&(st.guests==='all'||m.guests>=+st.guests)&&(st.extra==='all'||(st.extra==='high'?m.floor>=10:m.extra.indexOf(st.extra)>-1));m.el.classList.toggle('hide',!ok);if(ok&&!(S&&m.el.classList.contains('na')))n++;frag.appendChild(m.el)});grid.insertBefore(frag,grid.firstChild);
+var fil=Object.keys(st).some(function(k){return st[k]!=='all'});window.NV_CAT={n:n};
+if(S)cnt.innerHTML=(n||fil?'<b>'+n+'</b> '+T('свободно'):T('На эти даты всё занято'))+' · '+S.label+' · <a href="#" class="av-reset">'+T('сбросить')+'</a>';
+else cnt.textContent=n+' '+word(n);
+empty.hidden=n>0||!fil}
+window.NV_CAT_APPLY=apply;
 document.querySelectorAll('.cat-group[data-key]').forEach(function(g){var k=g.dataset.key;g.addEventListener('click',function(e){var b=e.target.closest('.fchip');if(!b)return;g.querySelectorAll('.fchip').forEach(function(x){x.classList.remove('on')});b.classList.add('on');st[k]=b.dataset.v;apply()})});
-sort.addEventListener('change',apply);
-document.getElementById('catReset').addEventListener('click',function(){st={type:'all',guests:'all',extra:'all',complex:'all'};document.querySelectorAll('.cat-group[data-key] .fchip').forEach(function(b){b.classList.toggle('on',b.dataset.v==='all')});sort.value='rec';apply()});
-var qs=new URLSearchParams(location.search);['type','complex','guests','extra'].forEach(function(k){var q=qs.get(k);if(!q)return;var b=document.querySelector('.cat-group[data-key="'+k+'"] .fchip[data-v="'+q.replace(/"/g,'')+'"]');if(b)b.click()});
+sort.addEventListener('change',apply);['nv:cms','nv:rc','nv:guest'].forEach(function(e){document.addEventListener(e,function(){setTimeout(apply,0)})});
+document.getElementById('catReset').addEventListener('click',function(){st={type:'all',guests:'all',extra:'all',complex:'all'};document.querySelectorAll('.cat-group[data-key] .fchip').forEach(function(b){b.classList.toggle('on',b.dataset.v==='all')});sort.value='rec';sort.dispatchEvent(new Event('change',{bubbles:true}))});
+var qs=new URLSearchParams(location.search);['type','complex','guests','extra'].forEach(function(k){var q=qs.get(k);if(!q||(k==='guests'&&qs.get('checkin')))return;var b=document.querySelector('.cat-group[data-key="'+k+'"] .fchip[data-v="'+q.replace(/"/g,'')+'"]');if(b)b.click()});apply();
 })();
 addEventListener('hashchange',function(){if(mn&&mn.classList.contains('open')&&bt)bt.click()});
 /* hidden admin entry: 5 fast taps on the footer copyright */
@@ -104,13 +112,31 @@ lp.querySelectorAll('button').forEach(function(b){b.addEventListener('click',fun
 var fc=document.querySelector('.fchat'),mc=document.querySelector('.mcta');
 function scrollUI(){var y=scrollY;if(fc)fc.classList.toggle('on',y>420);if(mc){var hide=document.querySelector('.pc, #book');var h2=hide&&hide.getBoundingClientRect();var over=h2&&h2.top<innerHeight&&h2.bottom>0;mc.classList.toggle('on',y>360&&!over)}}
 (function(){var q=false;addEventListener('scroll',function(){if(q)return;q=true;requestAnimationFrame(function(){scrollUI();q=false})},{passive:true})})();scrollUI();
-/* mobile gallery: counter */
-(function(){var w=document.querySelector('.ap-hero .wrap'),g=w&&w.querySelector('.gal');if(!g)return;var n=g.querySelectorAll('.g').length;if(n<2)return;var c=document.createElement('div');c.className='gal-cnt';c.setAttribute('aria-hidden','true');c.textContent='1 / '+n;g.after(c);var q=0;g.addEventListener('scroll',function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;c.textContent=Math.min(n,Math.round(g.scrollLeft/g.clientWidth)+1)+' / '+n})},{passive:true})})();
-/* lightbox */
-var gal=document.querySelector('.gal');if(gal){var imgs=[].slice.call(gal.querySelectorAll('img'));if(imgs.length){var lbx=document.createElement('div');lbx.className='lb';lbx.innerHTML='<button class="x" aria-label="Закрыть"><i class="ph-bold ph-x"></i></button><button class="p" aria-label="Назад"><i class="ph-bold ph-caret-left"></i></button><img alt=""><button class="n" aria-label="Вперёд"><i class="ph-bold ph-caret-right"></i></button><div class="c"></div>';document.body.appendChild(lbx);var cur=0,im=lbx.querySelector('img');function show(i){cur=(i+imgs.length)%imgs.length;im.src=imgs[cur].src;im.alt=imgs[cur].alt;lbx.querySelector('.c').textContent=(cur+1)+' / '+imgs.length}function open(i){show(i);lbx.classList.add('on');document.body.style.overflow='hidden'}function close(){lbx.classList.remove('on');document.body.style.overflow=''}
-imgs.forEach(function(x,i){x.closest('.g').classList.add('slot-real');x.closest('.g').addEventListener('click',function(){open(i)})});var all=gal.querySelector('.all');if(all)all.addEventListener('click',function(e){e.stopPropagation();open(0)});
-lbx.querySelector('.x').addEventListener('click',close);lbx.querySelector('.p').addEventListener('click',function(){show(cur-1)});lbx.querySelector('.n').addEventListener('click',function(){show(cur+1)});lbx.addEventListener('click',function(e){if(e.target===lbx)close()});addEventListener('keydown',function(e){if(!lbx.classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
-var tx=0;lbx.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});lbx.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(cur+(d<0?1:-1))})}}
+/* v7.5 gallery: one component for the static page and for the photos from the admin panel. Phone: native swipe, the next photo peeks in, counter, arrows; full screen: the same swipe */
+window.NV_GAL=function(gal,ph,name){if(!gal||!ph.length)return;var T=function(x){return window.NV_T?window.NV_T(x):x},N=ph.length,wrap=gal.parentNode;
+wrap.querySelectorAll('.gal-cnt,.gal-nav').forEach(function(x){x.remove()});document.querySelectorAll('.lb').forEach(function(x){x.remove()});
+var mob=matchMedia('(max-width:760px)').matches,e=function(x){return String(x==null?'':x).replace(/"/g,'&quot;').replace(/</g,'&lt;')};
+gal.className='gal'+(N<5?' few n'+N:'');
+gal.innerHTML=(mob?ph:ph.slice(0,5)).map(function(p,i){return '<div class="g in slot-real"><img src="'+e(p.src)+'"'+(p.srcset?' srcset="'+e(p.srcset)+'" sizes="(max-width:760px) 100vw, 60vw"':'')+' alt="'+e(name)+' — '+T('фото')+' '+(i+1)+'" decoding="async" draggable="false" '+(i?'loading="lazy"':'fetchpriority="high"')+'></div>'}).join('');
+if(N>1){var all=document.createElement('button');all.type='button';all.className='all';all.innerHTML='<i class="ph-bold ph-images"></i>'+T('Все фото')+' ('+N+')';gal.firstChild.appendChild(all)}
+var L=document.createElement('div');L.className='lb';L.setAttribute('role','dialog');L.setAttribute('aria-modal','true');L.setAttribute('aria-label',T('Фото'));
+L.innerHTML='<div class="lb-t">'+ph.map(function(p){return '<div class="lb-s"><img alt="'+e(name)+'" draggable="false" data-src="'+e(p.src)+'"></div>'}).join('')+'</div><button type="button" class="lb-x" aria-label="'+T('Закрыть')+'"><i class="ph-bold ph-x"></i></button>'+(N>1?'<button type="button" class="lb-p" aria-label="'+T('Назад')+'"><i class="ph-bold ph-caret-left"></i></button><button type="button" class="lb-n" aria-label="'+T('Вперёд')+'"><i class="ph-bold ph-caret-right"></i></button><div class="lb-c"></div>':'');
+document.body.appendChild(L);var tr=L.querySelector('.lb-t'),sl=tr.children,cur=0;
+function near(){for(var i=Math.max(0,cur-1);i<=Math.min(N-1,cur+2);i++){var im=sl[i].firstChild;if(im.dataset.src){im.src=im.dataset.src;im.removeAttribute('data-src')}}var c=L.querySelector('.lb-c');if(c){c.textContent=(cur+1)+' / '+N;L.querySelector('.lb-p').disabled=!cur;L.querySelector('.lb-n').disabled=cur===N-1}}
+function go(i,s){i=Math.max(0,Math.min(N-1,i));tr.scrollTo({left:i*tr.clientWidth,behavior:s?'smooth':'instant'});if(!s){cur=i;near()}}
+tr.addEventListener('scroll',function(){var i=Math.round(tr.scrollLeft/(tr.clientWidth||1));if(i!==cur){cur=i;near()}},{passive:true});
+function open(i){L.classList.add('on');document.documentElement.classList.add('lb-open');go(i)}
+function close(){L.classList.remove('on');document.documentElement.classList.remove('lb-open');if(mob&&gal.children[cur])gal.scrollTo({left:gal.children[cur].offsetLeft-gal.offsetLeft,behavior:'instant'})}
+L.addEventListener('click',function(ev){if(ev.target.closest('.lb-p'))go(cur-1,1);else if(ev.target.closest('.lb-n'))go(cur+1,1);else if(ev.target.tagName!=='IMG')close()});
+addEventListener('keydown',function(ev){if(!L.classList.contains('on'))return;if(ev.key==='Escape')close();if(ev.key==='ArrowLeft')go(cur-1,1);if(ev.key==='ArrowRight')go(cur+1,1)});addEventListener('resize',function(){if(L.classList.contains('on'))go(cur)});
+[].forEach.call(gal.children,function(g,i){g.addEventListener('click',function(){open(i)})});
+if(N>1){var c=document.createElement('div');c.className='gal-cnt';c.innerHTML='<i class="ph-bold ph-images"></i><span>1 / '+N+'</span>';gal.after(c);c.addEventListener('click',function(){open(at())});
+ var nav=document.createElement('div');nav.className='gal-nav';nav.innerHTML='<button type="button" class="p" aria-label="'+T('Назад')+'" hidden><i class="ph-bold ph-caret-left"></i></button><button type="button" class="n" aria-label="'+T('Вперёд')+'"><i class="ph-bold ph-caret-right"></i></button>';gal.after(nav);
+ var step=function(){return gal.children[1]?gal.children[1].offsetLeft-gal.children[0].offsetLeft:gal.clientWidth},at=function(){return gal.scrollLeft+gal.clientWidth>=gal.scrollWidth-4?gal.children.length-1:Math.round(gal.scrollLeft/step())};
+ nav.addEventListener('click',function(ev){var b=ev.target.closest('button');if(b)gal.scrollTo({left:(at()+(b.className==='n'?1:-1))*step(),behavior:'smooth'})});
+ var q=0;gal.addEventListener('scroll',function(){if(q)return;q=1;requestAnimationFrame(function(){q=0;var i=at();c.lastChild.textContent=(i+1)+' / '+N;nav.firstChild.hidden=!i;nav.lastChild.hidden=i>=N-1})},{passive:true})}};
+/* photos that are in the page itself (shown until the admin panel answers, or if it is not reachable) */
+var gal=document.querySelector('.gal');if(gal){var gi=[].slice.call(gal.querySelectorAll('img'));if(gi.length)window.NV_GAL(gal,gi.map(function(x){return{src:x.getAttribute('src'),srcset:x.getAttribute('srcset')||''}}),(document.querySelector('.ap-head h1')||{}).textContent||'Nova Home')}
 /* hero intro */
 var intro=document.getElementById('intro');if(intro){var on=document.body.classList.contains('intro-on');var mob=matchMedia('(max-width:760px)').matches;
 if(!on||reduce){intro.remove();document.body.classList.remove('intro-on')}else{
@@ -128,7 +154,7 @@ var hp=document.querySelector('.hero-bg');if(hp&&!reduce&&matchMedia('(pointer:f
 (function(){
 var pc=document.querySelector('.pc');if(!pc)return;var P=+pc.dataset.price,APT=pc.dataset.apt,ci=document.getElementById('ci'),co=document.getElementById('co'),bk=document.getElementById('bookBtn');
 var dr=document.getElementById('dr'),btn=document.getElementById('drBtn'),cg=document.getElementById('cg'),cm=document.getElementById('cm'),cfT=document.getElementById('cfT');
-var M=(document.documentElement.lang==='en'&&window.NV_EN_MONTHS_FULL||['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря']),MN=(document.documentElement.lang==='en'&&window.NV_EN_MONTHS_FULL||['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']);
+var T=function(x){return window.NV_T?window.NV_T(x):x},M=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'].map(T),MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'].map(T);
 var iso=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 var today=new Date();today.setHours(0,0,0,0);
 var s=new Date(today);s.setDate(s.getDate()+1);var e=new Date(s);e.setDate(e.getDate()+2);
@@ -137,8 +163,8 @@ var ciBox=btn.children[0],coBox=btn.children[2];
 function fmt(d){return d?d.getDate()+' '+M[d.getMonth()]:'—'}
 function nb(x){return !!(window.NV_BUSY&&window.NV_BUSY[x]&&x>=iso(today))}
 function rb(a,b){for(var t=new Date(a);t<b;t.setDate(t.getDate()+1))if(nb(iso(t)))return true;return false}
-function word(n){if(document.documentElement.lang==='en')return n===1?'night':'nights';var m=n%10,h=n%100;if(h>=11&&h<=14)return 'ночей';if(m===1)return 'ночь';if(m>=2&&m<=4)return 'ночи';return 'ночей'}
-function labels(){document.getElementById('ciL').textContent=fmt(s);var l=document.getElementById('coL');l.textContent=e?fmt(e):'Выберите';l.classList.toggle('ph',!e);ciBox.classList.toggle('act',mode==='in');coBox.classList.toggle('act',mode==='out');cfT.textContent=!e?'Теперь дату выезда':(mode==='in'&&!dr.classList.contains('open')?Math.round((e-s)/864e5)+' '+word(Math.round((e-s)/864e5)):(mode==='in'?'Выберите новую дату заезда · '+Math.round((e-s)/864e5)+' '+word(Math.round((e-s)/864e5)):Math.round((e-s)/864e5)+' '+word(Math.round((e-s)/864e5))))}
+function word(n){var m=n%10,h=n%100;return T(h>=11&&h<=14?'ночей':m===1&&(n===1||(document.documentElement.lang||'ru')==='ru')?'ночь':m>=2&&m<=4?'ночи':'ночей')}
+function labels(){document.getElementById('ciL').textContent=fmt(s);var l=document.getElementById('coL');l.textContent=e?fmt(e):T('Выберите');l.classList.toggle('ph',!e);ciBox.classList.toggle('act',mode==='in');coBox.classList.toggle('act',mode==='out');cfT.textContent=!e?T('Теперь дату выезда'):(mode==='in'&&!dr.classList.contains('open')?Math.round((e-s)/864e5)+' '+word(Math.round((e-s)/864e5)):(mode==='in'?T('Выберите новую дату заезда')+' · '+Math.round((e-s)/864e5)+' '+word(Math.round((e-s)/864e5)):Math.round((e-s)/864e5)+' '+word(Math.round((e-s)/864e5))))}
 function render(){cm.textContent=MN[view.getMonth()]+' '+view.getFullYear();document.getElementById('cp').disabled=view<=new Date(today.getFullYear(),today.getMonth(),1);
 var first=new Date(view),off=(first.getDay()+6)%7,days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate(),h='';
 for(var i=0;i<off;i++)h+='<button type="button" class="out" tabindex="-1" disabled></button>';
@@ -165,7 +191,7 @@ document.getElementById('cal').addEventListener('click',function(ev){ev.stopProp
 document.addEventListener('click',function(ev){if(!dr.contains(ev.target))close()});
 addEventListener('keydown',function(ev){if(ev.key==='Escape')close()});
 function calc(){if(!s||!e)return;var n=Math.round((e-s)/864e5);ci.value=iso(s);co.value=iso(e);
-var PP=window.NV_PRICE||P;var RCL=window.NV_RC&&window.NV_RC.sum(APT,iso(s),iso(e));if(RCL&&RCL.length===n)PP=Math.round(RCL.reduce(function(x,y){return x+y},0)/n);var dp=n>=30?20:n>=7?10:0;var sub=RCL&&RCL.length===n?RCL.reduce(function(x,y){return x+y},0):PP*n,lsd=Math.round(sub*dp/100);var promo=window.NV_PROMO&&window.NV_PROMO.percent&&(!window.NV_PROMO.apts.length||window.NV_PROMO.apts.indexOf(APT)>-1)?Math.round(sub*window.NV_PROMO.percent/100):0;var drl=document.querySelector('#disRow span');if(drl)drl.textContent=dp&&promo?'Скидка от '+(n>=30?'30':'7')+' ночей −'+dp+'% и акция −'+window.NV_PROMO.percent+'%':dp?'Скидка от '+(n>=30?'30':'7')+' ночей −'+dp+'%':promo?'Акция −'+window.NV_PROMO.percent+'%':'';var dis=lsd+promo;var gd=window.NV_GUEST&&window.NV_GUEST.token?(window.NV_GUEST.discount||5):0;var gdis=RCL&&RCL.length===n?RCL.reduce(function(x,y){return x+Math.round(y*gd/100)},0):Math.round(PP*gd/100)*n;var grow=document.getElementById('gdRow');if(!grow&&gd){grow=document.createElement('div');grow.className='dis gd';grow.id='gdRow';grow.innerHTML='<span><i class="ph-fill ph-seal-percent"></i>Ваш профиль −'+gd+'%</span><b id="gdis"></b>';var dr=document.getElementById('disRow');dr.parentNode.insertBefore(grow,dr.nextSibling)}if(grow){grow.hidden=!gd;var ge=document.getElementById('gdis');if(ge)ge.textContent='−$'+gdis}var rowDis=dis;dis+=gdis;var tot=sub-dis;
+var PP=window.NV_PRICE||P;var RCL=window.NV_RC&&window.NV_RC.sum(APT,iso(s),iso(e));if(RCL&&RCL.length===n)PP=Math.round(RCL.reduce(function(x,y){return x+y},0)/n);var dp=n>=30?20:n>=7?10:0;var sub=RCL&&RCL.length===n?RCL.reduce(function(x,y){return x+y},0):PP*n,lsd=Math.round(sub*dp/100);var promo=window.NV_PROMO&&window.NV_PROMO.percent&&(!window.NV_PROMO.apts.length||window.NV_PROMO.apts.indexOf(APT)>-1)?Math.round(sub*window.NV_PROMO.percent/100):0;var drl=document.querySelector('#disRow span');if(drl)drl.textContent=[dp?T(n>=30?'Скидка от 30 ночей':'Скидка от 7 ночей')+' −'+dp+'%':'',promo?T('Акция')+' −'+window.NV_PROMO.percent+'%':''].filter(Boolean).join(' · ');var dis=lsd+promo;var gd=window.NV_GUEST&&window.NV_GUEST.token?(window.NV_GUEST.discount||5):0;var gdis=RCL&&RCL.length===n?RCL.reduce(function(x,y){return x+Math.round(y*gd/100)},0):Math.round(PP*gd/100)*n;var grow=document.getElementById('gdRow');if(!grow&&gd){grow=document.createElement('div');grow.className='dis gd';grow.id='gdRow';grow.innerHTML='<span><i class="ph-fill ph-seal-percent"></i>'+T('Ваш профиль')+' −'+gd+'%</span><b id="gdis"></b>';var dr=document.getElementById('disRow');dr.parentNode.insertBefore(grow,dr.nextSibling)}if(grow){grow.hidden=!gd;var ge=document.getElementById('gdis');if(ge)ge.textContent='−$'+gdis}var rowDis=dis;dis+=gdis;var tot=sub-dis;
 var OF=window.NV_OFFER,useOf=!!(OF&&OF.from===ci.value&&OF.to===co.value&&OF.total>0),pcEl=document.getElementById('pc');
 if(pcEl){var topP=pcEl.querySelector('.top .price');if(topP&&!topP.__orig)topP.__orig=topP.innerHTML;
  if(useOf){pcEl.classList.add('offer');sub=OF.total;rowDis=0;tot=OF.total;if(grow)grow.hidden=true;if(topP){topP.removeAttribute('data-price');topP.innerHTML='$'+OF.day+'<span> / сутки</span><small class="offer-tag"><i class="ph-fill ph-seal-check"></i>Индивидуальная цена</small>'}}
@@ -186,7 +212,7 @@ function nvApplyDisc(){
 var g=window.NV_GUEST,on=!!(g&&g.token),dp=on?(g.discount||5):0;
 document.documentElement.classList.toggle('nv-guest',on);
 var re=new RegExp('^(\\D*)\\$(\\d+)(.*)$');
-document.querySelectorAll('[data-price]').forEach(function(n){var base=+n.getAttribute('data-price');if(!base)return;var el=n.querySelector('.pr-v')||n.querySelector('b');var host0=el||n,tn=null;for(var ch=host0.firstChild;ch;ch=ch.nextSibling){if(ch.nodeType===3&&/\$\d/.test(ch.nodeValue)){tn=ch;break}}if(!tn)return;if(n.closest&&n.closest('.pc.offer'))return;var out=on?base-Math.round(base*dp/100):base;var m=tn.nodeValue.match(re);if(!m)return;var txt=m[1]+'$'+out+m[3];if(tn.nodeValue!==txt)tn.nodeValue=txt;
+document.querySelectorAll('[data-price]').forEach(function(n){if(n.classList.contains('cat-card'))return;/* v7.5: catalogue cards are painted by book.js (stay total) */var base=+n.getAttribute('data-price');if(!base)return;var el=n.querySelector('.pr-v')||n.querySelector('b');var host0=el||n,tn=null;for(var ch=host0.firstChild;ch;ch=ch.nextSibling){if(ch.nodeType===3&&/\$\d/.test(ch.nodeValue)){tn=ch;break}}if(!tn)return;if(n.closest&&n.closest('.pc.offer'))return;var out=on?base-Math.round(base*dp/100):base;var m=tn.nodeValue.match(re);if(!m)return;var txt=m[1]+'$'+out+m[3];if(tn.nodeValue!==txt)tn.nodeValue=txt;
   var host=tn.parentNode,was=host.querySelector(':scope > s.was'),tag=n.querySelector('.disc-tag');
   if(on){if(!was){was=document.createElement('s');was.className='was';host.insertBefore(was,tn)}was.textContent='$'+base;
     if(!tag){tag=document.createElement('span');tag.className='disc-tag';tag.innerHTML='<i class="ph-fill ph-seal-percent"></i>−'+dp+'% ваш профиль';n.appendChild(tag)}}

@@ -1,5 +1,5 @@
 (function(){
-var NV_T=window.NV_T||function(x){return x};
+var NV_T=function(x){return window.NV_T?window.NV_T(x):x};
 var API=(window.NV_BOOK_API||'https://novahome-booking.timurzakirov200528.workers.dev').replace(/\/$/,''),box=document.getElementById('bron'),lst=document.getElementById('bronList');
 var q=new URLSearchParams(location.search),id=q.get('id'),t=q.get('t'),L=[];try{L=JSON.parse(localStorage.getItem('nvBookings')||'[]')}catch(_){}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}

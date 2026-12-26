@@ -3,13 +3,15 @@
 var T=function(x){return (window.NV_T||function(s){return s})(x)};
 var ROOT=window.NV_ROOT||'';
 var POSTER=ROOT+'assets/nest-one-poster.webp',POSTER_S=ROOT+'assets/nest-one-poster-s.webp';
-var MAP='https://yandex.uz/maps/?pt=69.25195,41.31208&z=17&l=map',GMAP='https://www.google.com/maps/dir/?api=1&destination=41.31208,69.25195';
+/* v7.5: the route leads to the Nova Home card in Yandex Maps, not to the building. Boulevard is another complex, so it has its own search link */
+var ROUTE='https://yandex.uz/maps/?mode=routes&rtext=~41.311939%2C69.251872&rtt=auto&ruri=~ymapsbm1%3A%2F%2Forg%3Foid%3D87494568147',ROUTE_B='https://yandex.uz/maps/10335/tashkent/?text='+encodeURIComponent('ЖК Boulevard Ташкент');
+function blv(r){var a=window.NV_APTS&&window.NV_APTS[r.apt];return a&&a.complex?/boulevard/i.test(a.complex):String(r.apt)==='156'||/^156\b/.test(r.title||'')}
 var ADDR='Nest One, ул. Батыра Закирова 1А/1, Ташкент';
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var EN=document.documentElement.lang==='en',UZ=document.documentElement.lang==='uz';
 var MR=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'],ME=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WR=['вс','пн','вт','ср','чт','пт','сб'],WE=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var MU=['yan','fev','mar','apr','may','iyn','iyl','avg','sen','okt','noy','dek'],WU=['yak','du','se','chor','pay','ju','sha'];
-function fd(s,wd){var p=s.split('-'),d=new Date(s+'T00:00:00');return (EN?ME[+p[1]-1]+' '+(+p[2]):(+p[2])+' '+(UZ?MU:MR)[+p[1]-1])+(wd?', '+(EN?WE:UZ?WU:WR)[d.getDay()]:'')}
+function fd(s,wd){var p=s.split('-'),d=new Date(s+'T00:00:00');return T((EN?ME[+p[1]-1]+' '+(+p[2]):(+p[2])+' '+(UZ?MU:MR)[+p[1]-1])+(wd?', '+(EN?WE:UZ?WU:WR)[d.getDay()]:''))}
 function nw(n){if(UZ)return n+' kecha';if(EN)return n+(n===1?' night':' nights');var m=n%10,h=n%100;return n+' '+(h>=11&&h<=14?'ночей':m===1?'ночь':m>=2&&m<=4?'ночи':'ночей')}
 function gw(n){if(UZ)return n+' mehmon';if(EN)return n+(n==1?' guest':' guests');n=+n;return n+' '+(n===1?'гость':n<5?'гостя':'гостей')}
 function floorY(f){f=+f||0;if(!f||f>51)return 46;return Math.max(27,Math.min(77,77-(f/51)*51))}/* % of poster height, tower spans ~26%..78% */
@@ -29,7 +31,7 @@ var CSS='.nok-mode{padding:0!important;gap:0!important;overflow:auto}.nok-mode .
 '.nok-itm{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid #eee;border-radius:16px}.nok-itm i.th{width:64px;height:64px;border-radius:12px;background:#111 center/cover;flex:none}.nok-itm b{display:block;font:700 16px/1.25 var(--font);letter-spacing:-.01em}.nok-itm span{display:block;color:#6b6b6b;font-size:13px;line-height:1.45;margin-top:2px}.nok-itm em{margin-left:auto;font:700 13px/1 var(--font);font-style:normal;background:#111;color:#fff;border-radius:99px;padding:7px 10px;white-space:nowrap}'+
 '.nok-os h4{font:700 15px/1 var(--font);margin:2px 0 6px;letter-spacing:-.01em}.nok-os dl{margin:0;font-size:14px}.nok-os dl>div{padding:8px 0;border-bottom:1px dashed #e6e6e6}.nok-os dl>div:last-child{border:0;padding-top:12px}.nok-os dl>div:last-child dt{color:#111;font-weight:700}.nok-os dl>div:last-child dd{font-size:18px}'+
 '.nok-pill{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:99px;background:#0b0b0c;color:#fff!important;font:700 16px/1 var(--font);box-shadow:0 14px 30px rgba(0,0,0,.18);transition:transform .4s var(--spring)}.nok-pill:hover{transform:translateY(-2px)}.nok-pill i{font-size:20px}'+
-'.nok-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nok-acts button,.nok-acts a{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;border:1px solid #ececec;border-radius:16px;background:#fff;font:600 12.5px/1.15 var(--font);color:#111;cursor:pointer;transition:transform .35s var(--spring),background .3s}.nok-acts button:hover,.nok-acts a:hover{transform:translateY(-2px);background:#fafafa;color:#111}.nok-acts i{width:40px;height:40px;border-radius:50%;background:#f3f3f3;display:grid;place-items:center;font-size:19px}'+
+'.nok-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.nok-acts button,.nok-acts a{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;border:1px solid #ececec;border-radius:16px;background:#fff;font:600 12.5px/1.15 var(--font);color:#111;cursor:pointer;transition:transform .35s var(--spring),background .3s}.nok-acts button:hover,.nok-acts a:hover{transform:translateY(-2px);background:#fafafa;color:#111}.nok-acts i{width:40px;height:40px;border-radius:50%;background:#f3f3f3;display:grid;place-items:center;font-size:19px}'+
 '.nok-acts .ig i{background:radial-gradient(circle at 30% 110%,#ffd776 0,#f9a04b 25%,#e9405f 55%,#b23ec4 80%,#6a4ff0 100%);color:#fff}'+
 '.nok-note{margin:0;text-align:center;font-size:13px;color:#7a7a7a}.nok-note a{color:#111;font-weight:600;border-bottom:1px solid #ccc}'+
 '.nok-page .nok-hero{border-radius:22px}.nok-page .nok-body{padding:18px 0 0}'+
@@ -72,46 +74,37 @@ function cal(r){css();var ua=navigator.userAgent,best=/iPhone|iPad|Macintosh/.te
 /* ---------- Instagram story "Guest key" ---------- */
 function loadImg(src){return new Promise(function(ok,no){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=no;i.src=src})}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function storyBlob(r){var W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
+/* v7.5: a website cannot post to Stories by itself, so the button opens the phone's share menu with a ready 9:16 photo (Instagram → Story).
+   The photo is prepared in advance, otherwise the phone refuses to open the menu. Where sharing is not possible (computers) there is no button and no file download. */
+var CAN=(function(){try{return !!(navigator.share&&navigator.canShare&&matchMedia('(pointer:coarse)').matches&&navigator.canShare({files:[new File(['x'],'a.jpg',{type:'image/jpeg'})]}))}catch(e){return false}})();
+function storyFile(r){var W=1080,H=1920,PH=1380,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
  var fnt=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('700 40px Manrope'),document.fonts.load('500 40px Manrope')]).catch(function(){}):Promise.resolve();
- return Promise.all([loadImg(POSTER),fnt]).then(function(a){var im=a[0];c.fillStyle='#050506';c.fillRect(0,0,W,H);
-  var s=Math.max(W/im.width,1500/im.height),iw=im.width*s,ih=im.height*s;c.drawImage(im,(W-iw)/2,0,iw,ih);
-  var g=c.createLinearGradient(0,900,0,1600);g.addColorStop(0,'rgba(5,5,6,0)');g.addColorStop(1,'rgba(5,5,6,1)');c.fillStyle=g;c.fillRect(0,900,W,1020);
-  var g2=c.createLinearGradient(0,0,0,360);g2.addColorStop(0,'rgba(0,0,0,.55)');g2.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g2;c.fillRect(0,0,W,360);
-  /* lit window */
-  var wy=ih*floorY(r.floor)/100,wx=W/2+5;var rg=c.createRadialGradient(wx,wy,0,wx,wy,70);rg.addColorStop(0,'rgba(255,215,154,1)');rg.addColorStop(.18,'rgba(255,200,120,.85)');rg.addColorStop(1,'rgba(255,190,100,0)');c.fillStyle=rg;c.beginPath();c.arc(wx,wy,70,0,7);c.fill();
-  c.fillStyle='#fff';c.textBaseline='alphabetic';c.font='800 44px Manrope, Arial';c.fillText('NOVA HOME',72,140);c.font='500 30px Manrope, Arial';c.globalAlpha=.75;c.fillText('Nest One · Tashkent',72,188);c.globalAlpha=1;
-  c.font='600 26px Manrope, Arial';var tg=(EN?'FLOOR ':T('ЭТАЖ '))+(r.floor||'');if(r.floor){var tw=c.measureText(tg).width;rr(c,wx+40,wy-26,tw+36,52,26);c.fillStyle='rgba(255,255,255,.16)';c.fill();c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2;c.stroke();c.fillStyle='#fff';c.fillText(tg,wx+58,wy+9)}
-  /* card */
-  var cy=1250;rr(c,60,cy,W-120,560,44);c.fillStyle='rgba(255,255,255,.1)';c.fill();c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=2;c.stroke();
-  c.fillStyle='rgba(255,255,255,.7)';c.font='700 26px Manrope, Arial';c.fillText(EN?'GUEST KEY':'КЛЮЧ ГОСТЯ',110,cy+86);
-  c.fillStyle='#fff';c.font='700 76px Manrope, Arial';var tt=r.title||'Nest One';while(c.measureText(tt).width>W-220&&tt.length>4)tt=tt.slice(0,-2);c.fillText(tt,106,cy+186);
-  c.font='500 40px Manrope, Arial';c.fillStyle='rgba(255,255,255,.85)';c.fillText(fd(r.from)+' → '+fd(r.to)+' · '+nw(+r.nights||1),110,cy+262);
-  c.strokeStyle='rgba(255,255,255,.2)';c.setLineDash([10,10]);c.beginPath();c.moveTo(110,cy+320);c.lineTo(W-110,cy+320);c.stroke();c.setLineDash([]);
-  c.font='600 34px Manrope, Arial';c.fillStyle='#fff';c.fillText(EN?'Tashkent’s tallest tower':'Самая высокая башня Ташкента',110,cy+390);
-  c.font='500 30px Manrope, Arial';c.fillStyle='rgba(255,255,255,.65)';c.fillText(EN?'Self check-in 24/7 · city view':'Заселение 24/7 · вид на Tashkent City',110,cy+440);
-  rr(c,110,cy+472,300,56,28);c.fillStyle='#fff';c.fill();c.fillStyle='#111';c.font='700 26px Manrope, Arial';c.fillText('@novahome_uzb',134,cy+509);
-  return new Promise(function(ok){cv.toBlob(ok,'image/png')})})}
-function story(r,btn){if(btn)btn.disabled=true;if(typeof gtag==='function')gtag('event','share_story');
- storyBlob(r).then(function(b){var f=new File([b],'novahome-'+r.id+'.png',{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],title:'Nova Home · Nest One'}).catch(function(){});
-  var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);toast(T('Картинка сохранена — добавьте её в сторис и отметьте @novahome_uzb'))
- }).catch(function(){toast(T('Не получилось создать картинку'))}).then(function(){if(btn)btn.disabled=false})}
+ function draw(im){c.fillStyle='#050506';c.fillRect(0,0,W,H);var s=Math.max(W/im.width,PH/im.height),iw=im.width*s,ih=im.height*s;c.save();c.beginPath();c.rect(0,0,W,PH);c.clip();c.drawImage(im,(W-iw)/2,(PH-ih)/2,iw,ih);c.restore();
+  var g=c.createLinearGradient(0,PH-520,0,PH);g.addColorStop(0,'rgba(5,5,6,0)');g.addColorStop(1,'rgba(5,5,6,1)');c.fillStyle=g;c.fillRect(0,PH-520,W,522);
+  c.textBaseline='alphabetic';c.fillStyle='#fff';c.font='700 92px Manrope, Arial';var t=T('До встречи в Ташкенте').split(' '),L=[''];t.forEach(function(w){var x=(L[L.length-1]+' '+w).trim();if(c.measureText(x).width>W-160)L.push(w);else L[L.length-1]=x});L.forEach(function(x,i){c.fillText(x,80,1340+i*104)});
+  var y=1340+(L.length-1)*104;c.font='500 40px Manrope, Arial';c.fillStyle='rgba(255,255,255,.78)';c.fillText('Nova Home · '+(blv(r)?'Boulevard':'Nest One')+', Tashkent City',80,y+76);
+  c.font='700 36px Manrope, Arial';var h='@novahome_uzb',tw=c.measureText(h).width;rr(c,80,y+122,tw+64,76,38);c.fillStyle='#fff';c.fill();c.fillStyle='#0b0b0c';c.fillText(h,112,y+172);
+  return new Promise(function(ok,no){cv.toBlob(function(b){b?ok(new File([b],'nova-home.jpg',{type:'image/jpeg'})):no()},'image/jpeg',.92)})}
+ return fnt.then(function(){return loadImg(r.img||POSTER).then(draw).catch(function(){cv.width=W;return loadImg(POSTER).then(draw)})})}
+function prep(r){if(!CAN)return null;return r.__story||(r.__story=storyFile(r).then(function(f){r.__file=f;return f}))}
+function story(r){if(!CAN)return;if(typeof gtag==='function')gtag('event','share_story');
+ var send=function(f){return navigator.share({files:[f]}).catch(function(e){if(e&&e.name==='NotAllowedError')toast(T('Готово — нажмите ещё раз'))})};
+ if(r.__file)send(r.__file);else prep(r).then(send).catch(function(){r.__story=null;toast(T('Не получилось подготовить фото. Попробуйте ещё раз'))})}
 
 /* ---------- screen ---------- */
 /* r: {id,tk,title,from,to,nights,guests,total,status,floor,img}; o: {instant,bot,page,extra(html after summary),pageMode} */
-function html(r,o){css();o=o||{};var ok=r.status==='confirmed'||o.instant;var fy=floorY(r.floor);
+function html(r,o){css();o=o||{};var ok=r.status==='confirmed'||o.instant;var fy=floorY(r.floor),B=blv(r);
  var bot=o.bot||('https://t.me/novahome_bookings_bot?start='+r.id+'_'+(r.tk||''));
  return '<div class="nok'+(o.pageMode?' nok-page':'')+'"><div class="nok-hero"'+(r.img?' style="background:#0b0b0c url(\''+esc(r.img)+'\') center/cover"':'')+'><img src="'+(matchMedia('(max-width:760px)').matches?POSTER_S:POSTER)+'" alt="" decoding="async" onerror="this.remove()"><span class="nok-win" style="top:'+fy+'%"></span>'+(r.floor?'<span class="nok-tag" style="top:'+fy+'%">'+T('Ваш этаж')+' · '+esc(r.floor)+'</span>':'')+
- '<div class="nok-cap"><div class="nok-chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div><small>'+(ok?T('Бронь подтверждена'):T('Заявка отправлена'))+' · '+esc(r.id)+'</small><h3>'+T('До встречи в Nest One')+'</h3></div></div>'+
+ '<div class="nok-cap"><div class="nok-chk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div><small>'+(ok?T('Бронь подтверждена'):T('Заявка отправлена'))+' · '+esc(r.id)+'</small><h3>'+T(B?'До встречи в Ташкенте':'До встречи в Nest One')+'</h3></div></div>'+
  '<div class="nok-body"><div class="nok-itm"><i class="th" style="background-image:url(\''+esc(r.img||POSTER_S)+'\')"></i><div><b>'+esc(r.title||'Nest One')+'</b><span>'+fd(r.from)+' → '+fd(r.to)+' · '+nw(+r.nights||1)+'</span><span>'+gw(r.guests||1)+'</span></div></div>'+
- '<div class="nok-os"><h4>'+T('Детали брони')+'</h4><dl><div><dt>'+T('Заезд')+'</dt><dd>'+fd(r.from,1)+', '+T('с 14:00')+'</dd></div><div><dt>'+T('Выезд')+'</dt><dd>'+fd(r.to,1)+', '+T('до 11:00')+'</dd></div><div><dt>'+T('Адрес')+'</dt><dd>Nest One, '+T('Батыра Закирова 1А/1')+'</dd></div><div><dt>'+T('Итого')+'</dt><dd>'+esc(r.total||'—')+'</dd></div></dl></div>'+
+ '<div class="nok-os"><h4>'+T('Детали брони')+'</h4><dl><div><dt>'+T('Заезд')+'</dt><dd>'+fd(r.from,1)+', '+T('с 14:00')+'</dd></div><div><dt>'+T('Выезд')+'</dt><dd>'+fd(r.to,1)+', '+T('до 11:00')+'</dd></div><div><dt>'+T('Адрес')+'</dt><dd>'+(B?'Boulevard, Tashkent City':'Nova Home · Nest One, '+T('Батыра Закирова 1А/1'))+'</dd></div><div><dt>'+T('Итого')+'</dt><dd>'+esc(r.total||'—')+'</dd></div></dl></div>'+
  (o.extra||'')+
  '<a class="nok-pill" href="'+bot+'" target="_blank" rel="noopener"><i class="ph-fill ph-telegram-logo"></i>'+(r.tg?T('Открыть бронь в Telegram'):T('Получить ключ в Telegram'))+'</a>'+
- '<div class="nok-acts"><button type="button" data-a="cal"><i class="ph-bold ph-calendar-plus"></i>'+T('Календарь')+'</button><a href="'+MAP+'" target="_blank" rel="noopener" data-a="map"><i class="ph-bold ph-navigation-arrow"></i>'+T('Маршрут')+'</a><button type="button" class="ig" data-a="story"><i class="ph-bold ph-instagram-logo"></i>'+T('В сторис')+'</button></div>'+
+ '<div class="nok-acts"><button type="button" data-a="cal"><i class="ph-bold ph-calendar-plus"></i>'+T('Календарь')+'</button><a href="'+(B?ROUTE_B:ROUTE)+'" target="_blank" rel="noopener" data-a="map"><i class="ph-bold ph-navigation-arrow"></i>'+T('Маршрут')+'</a>'+(CAN?'<button type="button" class="ig" data-a="story"><i class="ph-bold ph-instagram-logo"></i>'+T('В сторис')+'</button>':'')+'</div>'+
  (o.page?'<p class="nok-note"><a href="'+o.page+'">'+T('Страница брони')+'</a> · '+T('бронь сохранена на этом устройстве')+'</p>':'<p class="nok-note">'+T('Код от двери и Wi-Fi придут в Telegram в день заезда')+'</p>')+
  '</div></div>'}
-function bind(root,r){root.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;var a=b.getAttribute('data-a');
+function bind(root,r){if(CAN)setTimeout(function(){prep(r).catch(function(){r.__story=null})},600);root.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b||!root.contains(b))return;var a=b.getAttribute('data-a');
  if(a==='cal'){e.preventDefault();cal(r)}else if(a==='story'){e.preventDefault();story(r,b)}else if(a==='map'){if(typeof gtag==='function')gtag('event','route_click')}})}
 window.NV_OK={html:html,bind:bind,cal:cal,story:story,ics:dlIcs,css:css};
 window.NV_ICS=function(r){cal(r)};
