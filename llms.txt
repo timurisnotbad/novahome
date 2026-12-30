@@ -65,14 +65,17 @@
 - [Бронирование и каталог](https://novahome.uz/booking)
 - [FAQ](https://novahome.uz/faq)
 - [Контакты](https://novahome.uz/contacts)
-- [Блог о Ташкенте](https://novahome.uz/blog)
+- [Блог о Ташкенте](https://novahome.uz/blog) · [EN](https://novahome.uz/en/blog)
+- [Что посмотреть в Ташкенте за 48 часов](https://novahome.uz/tashkent-za-48-chasov) · [EN](https://novahome.uz/en/tashkent-za-48-chasov)
+- [Квартира или отель: что выбрать в Ташкенте?](https://novahome.uz/kvartira-ili-otel-tashkent) · [EN](https://novahome.uz/en/kvartira-ili-otel-tashkent)
+- [Где вкусно поесть рядом с Nest One](https://novahome.uz/gde-poest-tashkent-city) · [EN](https://novahome.uz/en/gde-poest-tashkent-city)
 - [Договор оферты](https://novahome.uz/docs/oferta.pdf)
 - [English version](https://novahome.uz/en/)
 - [O‘zbekcha versiya](https://novahome.uz/uz/)
 - [Для компаний](https://novahome.uz/corporate)
 - [Мои брони (профиль гостя)](https://novahome.uz/bron)
 
-Обновлено: 10 декабря 2026.
+Обновлено: 30 декабря 2026.
 
 ## Контакты
 - Телефон: +998 90 011 50 74, +998 33 320 05 28

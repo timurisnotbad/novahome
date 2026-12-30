@@ -26,7 +26,7 @@ var c=document.getElementById('langddCur');if(c){var b=document.querySelector('.
 try{localStorage.setItem('novahome_lang',lang)}catch(e){}}
 window.NV_applyLang=apply;
 function go(lang){var pg=(location.pathname.split('/').pop()||'index.html')+location.search+location.hash,R=window.NV_ROOT||'';if(lang==='en'||lang==='uz'){try{localStorage.setItem('novahome_lang','ru')}catch(e){}location.href=R+lang+'/'+pg}else{try{localStorage.setItem('novahome_lang',lang)}catch(e){}location.href=R+pg}}
-function boot(){var pgn=location.pathname.split('/').pop()||'index.html',hasStatic=!/^(blog|apartment|admin)(\.html)?$/.test(pgn);
+function boot(){var pgn=location.pathname.split('/').pop()||'index.html',hasStatic=!/^(apartment|admin)(\.html)?$/.test(pgn);
 if(ST){document.documentElement.lang=ST;live();document.querySelectorAll('.langsw button,.langdd-panel button').forEach(function(bt){var l=bt.getAttribute('data-lang');bt.classList.toggle('active',l===ST);bt.addEventListener('click',function(){if(l!==ST)go(l)})});var c=document.getElementById('langddCur'),ab=document.querySelector('.langdd-panel button[data-lang="'+ST+'"]');if(c&&ab)c.textContent=ab.dataset.short;return}
 if(hasStatic&&location.protocol!=='file:')document.querySelectorAll('.langsw button,.langdd-panel button').forEach(function(bt){var l=bt.getAttribute('data-lang');if(l==='en'||l==='uz')bt.addEventListener('click',function(e){e.stopImmediatePropagation();go(l)},true)});
 var sv='ru';try{sv=localStorage.getItem('novahome_lang')||'ru'}catch(e){}if(hasStatic&&location.protocol!=='file:'&&(sv==='en'||sv==='uz')){go(sv);return}
