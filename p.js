@@ -48,6 +48,8 @@ function msgBox(h,p,btn){$('pbTitle').textContent=h;$('pbChips').innerHTML='';$(
 if(!code){msgBox(T.oldH,T.oldP);return}
 var site=null,basket=null,failed=false;
 function aptCode(addr){var m=/([A-Za-zА-Яа-я])\s*-\s*(\d{1,4})\s*$/.exec(String(addr||''));return m?{label:'NEST '+m[1].toUpperCase().replace('А','A').replace('В','B')+'-'+m[2],id:('000'+m[2]).slice(-3),block:m[1].toUpperCase()}:null}
+/* Realty id -> site id, for units whose address has no flat code */
+var RC={376289:'459'};
 function render(){
  if(!basket||!site)return;
  var A={};site.forEach(function(a){A[a.id]=a});
@@ -61,7 +63,7 @@ function render(){
  var ch=rng?'<span><i class="ph-bold ph-calendar-check"></i>'+[rng,T.nights(nights),g?T.guests(g):''].filter(Boolean).join(' · ')+'</span>':'';
  $('pbChips').innerHTML=ch;
  var html=list.map(function(x){
-  var c=aptCode(x.address),s=c&&A[c.id]||{},ok=true;
+  var c=aptCode(x.address),s=A[c?c.id:RC[x.id]]||{},ok=true;
   var name=s.name||(c?c.label:'Nest One');
   var floor=x.floor||s.floor,view=s.view,area=x.area||s.area,rooms=x.rooms,beds=x.sleeps||s.beds;
   var pr=x.prices||{},day=+pr.day_amount||0,tot=+pr.amount||0;
