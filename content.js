@@ -28,6 +28,8 @@ try{var pg=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,
 var RCW=window.NV_RC&&window.NV_RC.ready?Promise.race([window.NV_RC.ready,new Promise(function(r){setTimeout(r,2500)})]):Promise.resolve();
 Promise.all([load(),RCW]).then(function(X){var D=X[0];
   var A=D.apts||{},ids=Object.keys(A);
+  /* v8.0: one naming standard — name first, then the number; no name → Suite */
+  ids.forEach(function(id){var n=String(A[id].name||'').trim(),m=n.match(/^(\d{3})\s+(\S.*)$/);if(!n||n===id)A[id].name='Suite '+id;else if(m&&m[1]===id)A[id].name=m[2]+' '+id});
   if(window.NV_RC&&window.NV_RC.data)ids.forEach(function(id){var p=window.NV_RC.from(id);if(p)A[id].price=p});window.NV_APTS=A;document.dispatchEvent(new Event('nv:apts'));
   /* ---- apartment page ---- */
   var pc=document.getElementById('pc');

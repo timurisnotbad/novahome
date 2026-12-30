@@ -26,7 +26,7 @@
  },
  {
   "id": "207",
-  "name": "207 Signature",
+  "name": "Signature 207",
   "complex": "Nest One",
   "type": "1 спальня",
   "area": 65,
@@ -51,7 +51,7 @@
  },
  {
   "id": "067",
-  "name": "067 Haven",
+  "name": "Haven 067",
   "complex": "Nest One",
   "type": "1 спальня",
   "area": 65,
@@ -78,7 +78,7 @@
  },
  {
   "id": "066",
-  "name": "066 Lumière",
+  "name": "Lumière 066",
   "complex": "Nest One",
   "type": "1 спальня",
   "area": 50,
@@ -105,7 +105,7 @@
  },
  {
   "id": "210",
-  "name": "210",
+  "name": "Suite 210",
   "complex": "Nest One",
   "type": "1 спальня",
   "area": 40,
@@ -130,7 +130,7 @@
  },
  {
   "id": "278",
-  "name": "278 Celeste",
+  "name": "Celeste 278",
   "complex": "Nest One",
   "type": "Студия",
   "area": 42,
@@ -155,7 +155,7 @@
  },
  {
   "id": "120",
-  "name": "120 Panorama",
+  "name": "Panorama 120",
   "complex": "Nest One",
   "type": "Студия",
   "area": 40,
@@ -180,7 +180,7 @@
  },
  {
   "id": "008",
-  "name": "008 Cozy",
+  "name": "Cozy 008",
   "complex": "Nest One",
   "type": "Студия",
   "area": 40,
@@ -207,7 +207,7 @@
  },
  {
   "id": "007",
-  "name": "007 Downtown",
+  "name": "Downtown 007",
   "complex": "Nest One",
   "type": "Студия",
   "area": 40,
@@ -234,7 +234,7 @@
  },
  {
   "id": "005",
-  "name": "005 Aria",
+  "name": "Aria 005",
   "complex": "Nest One",
   "type": "Студия",
   "area": 40,
@@ -262,7 +262,7 @@
  },
  {
   "id": "003",
-  "name": "003 Amity",
+  "name": "Amity 003",
   "complex": "Nest One",
   "type": "Студия",
   "area": 38,
@@ -290,7 +290,7 @@
  },
  {
   "id": "031",
-  "name": "031 Breeze",
+  "name": "Breeze 031",
   "complex": "Nest One",
   "type": "Студия",
   "area": 40,
@@ -317,7 +317,7 @@
  },
  {
   "id": "051",
-  "name": "051 The Loft",
+  "name": "The Loft 051",
   "complex": "Nest One",
   "type": "Студия",
   "area": 40,
@@ -342,7 +342,7 @@
  },
  {
   "id": "071",
-  "name": "071 Calm",
+  "name": "Calm 071",
   "complex": "Nest One",
   "type": "Студия",
   "area": 40,
@@ -367,7 +367,7 @@
  },
  {
   "id": "073",
-  "name": "073",
+  "name": "Suite 073",
   "complex": "Nest One",
   "type": "Студия",
   "area": 42,
@@ -392,7 +392,7 @@
  },
  {
   "id": "078",
-  "name": "078",
+  "name": "Suite 078",
   "complex": "Nest One",
   "type": "Студия",
   "area": 42,
@@ -417,7 +417,7 @@
  },
  {
   "id": "103",
-  "name": "103 Cityscape",
+  "name": "Cityscape 103",
   "complex": "Nest One",
   "type": "Студия",
   "area": 42,
@@ -442,7 +442,7 @@
  },
  {
   "id": "156",
-  "name": "156 Azure",
+  "name": "Azure 156",
   "complex": "Boulevard",
   "type": "1 спальня",
   "area": 46,
@@ -470,7 +470,7 @@
  },
  {
   "id": "110",
-  "name": "110",
+  "name": "Suite 110",
   "complex": "Nest One",
   "type": "Студия",
   "area": 40,
@@ -495,7 +495,7 @@
  },
  {
   "id": "135",
-  "name": "135 Horizon",
+  "name": "Horizon 135",
   "complex": "Nest One",
   "type": "Студия",
   "area": 42,
